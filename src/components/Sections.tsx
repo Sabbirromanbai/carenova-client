@@ -22,7 +22,7 @@ export function Marquee() {
   const items = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Orthopedics", "General Medicine", "Online Consultation", "Verified Doctors", "SSLCommerz Payment", "AI Health Triage"];
   const row = [...items, ...items];
   return (
-    <div className="relative -rotate-1 overflow-hidden bg-gradient-to-r from-blue-600 via-violet-700 to-pink-600 py-3.5 shadow-xl">
+    <div className="grad-anim marquee-mask relative -rotate-1 overflow-hidden py-3.5 shadow-xl">
       <div className="marquee-track flex w-max items-center gap-8 pr-8">
         {row.map((t, i) => <span key={i} className="flex items-center gap-8 whitespace-nowrap text-sm font-extrabold uppercase tracking-widest text-white">{t}<Sparkles className="h-4 w-4 text-pink-200" /></span>)}
       </div>
@@ -51,10 +51,10 @@ export function Departments() {
             <Reveal key={d.name} delay={i * 0.07}>
               <motion.button whileHover={{ y: -10, rotateX: 4, rotateY: -4 }} transition={{ type: "spring", stiffness: 260, damping: 20 }}
                 onClick={() => router.push(`/find-specialists?department=${encodeURIComponent(d.name)}`)}
-                className={`card-shadow group relative w-full overflow-hidden rounded-[2rem] p-7 text-left transition ${dark ? "bg-gradient-to-br from-[#2a1065] via-violet-800 to-pink-700 text-white" : "bg-white"}`}>
+                className={`card-shadow card-lift group relative w-full overflow-hidden rounded-[2rem] p-7 text-left ${dark ? "bg-gradient-to-br from-[#2a1065] via-violet-800 to-pink-700 text-white" : "bg-white"}`}>
                 <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${d.tint} opacity-15 blur-2xl transition group-hover:opacity-35`} />
                 <div className="relative flex items-start justify-between">
-                  <span className={`rounded-3xl bg-gradient-to-br ${d.tint} p-4 text-white shadow-lg`}><Icon className="h-7 w-7" /></span>
+                  <span className={`icon-pop rounded-3xl bg-gradient-to-br ${d.tint} p-4 text-white shadow-lg`}><Icon className="h-7 w-7" /></span>
                   <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${dark ? "bg-white/20 text-white" : d.soft}`}>{d.doctors} Doctors</span>
                 </div>
                 <h3 className="font-display relative mt-6 text-2xl font-extrabold">{d.name}</h3>
@@ -102,7 +102,7 @@ export function Doctors() {
           {doctors.map((doc, i) => (
             <Reveal key={doc.name} delay={(i % 3) * 0.08} className="h-full">
               <motion.article whileHover={{ y: -10 }} transition={{ type: "spring", stiffness: 280, damping: 22 }}
-                className="card-shadow group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-violet-100">
+                className="card-shadow card-lift group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-violet-100">
                 <div className="relative h-60 overflow-hidden">
                   <Image src={doc.photo} alt={doc.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover object-top transition duration-700 group-hover:scale-110" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1e1040]/75 via-transparent to-transparent" />
@@ -121,7 +121,7 @@ export function Doctors() {
                     <span>{doc.exp} yrs experience</span><span>{doc.reviews} patient reviews</span>
                   </div>
                   <div className="mt-3 flex items-center gap-2 rounded-2xl bg-violet-50 px-3.5 py-2.5 text-[13px] font-extrabold text-violet-800">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Next slot: {doc.slot}
+                    <span className="heartbeat-dot h-2 w-2 rounded-full bg-emerald-500" /> Next slot: {doc.slot}
                   </div>
                   <div className="mt-auto flex items-end justify-between pt-5">
                     <div>
@@ -157,9 +157,9 @@ export function HowItWorks() {
         <div className="absolute left-0 right-0 top-14 hidden border-t-2 border-dashed border-violet-300 lg:block" />
         {steps.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.1}>
-            <motion.div whileHover={{ y: -8, rotate: i % 2 ? 1 : -1 }} className="card-shadow relative h-full rounded-[2rem] bg-white p-7">
+            <motion.div whileHover={{ y: -8, rotate: i % 2 ? 1 : -1 }} className="card-shadow group relative h-full rounded-[2rem] bg-white p-7">
               <span className="font-display absolute right-6 top-5 text-5xl font-extrabold text-violet-100">0{i + 1}</span>
-              <span className={`relative inline-flex rounded-3xl bg-gradient-to-br ${s.tint} p-4 text-white shadow-lg`}><s.icon className="h-7 w-7" /></span>
+              <span className={`icon-pop relative inline-flex rounded-3xl bg-gradient-to-br ${s.tint} p-4 text-white shadow-lg`}><s.icon className="h-7 w-7" /></span>
               <h3 className="font-display relative mt-6 text-xl font-extrabold">{s.title}</h3>
               <p className="relative mt-2 text-[15px] leading-relaxed text-[#554a7d]">{s.desc}</p>
             </motion.div>
@@ -203,11 +203,11 @@ export function AiAssistant() {
 
         <Reveal delay={0.12}>
           <div className="card-shadow overflow-hidden rounded-[2rem] bg-white text-[#171233]">
-            <div className="flex items-center gap-3 bg-gradient-to-r from-blue-600 via-violet-700 to-pink-600 px-6 py-4 text-white">
-              <span className="rounded-2xl bg-white/20 p-2.5"><Sparkles className="h-5 w-5" /></span>
+            <div className="grad-anim flex items-center gap-3 px-6 py-4 text-white">
+              <span className="float-slow rounded-2xl bg-white/20 p-2.5"><Sparkles className="h-5 w-5" /></span>
               <div>
                 <div className="font-display font-extrabold">Nova AI Assistant</div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-violet-100"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" /> Online · replies instantly</div>
+                <div className="flex items-center gap-1.5 text-xs font-bold text-violet-100"><span className="heartbeat-dot h-2 w-2 rounded-full bg-emerald-300" /> Online · replies instantly</div>
               </div>
             </div>
             <div className="max-h-[340px] space-y-3.5 overflow-y-auto bg-violet-50/70 px-5 py-5">
@@ -221,11 +221,11 @@ export function AiAssistant() {
             </div>
             <div className="flex flex-wrap gap-2 px-5 pt-4">
               {["Chest pain", "Fever for 3 days", "Skin rash"].map((c) => (
-                <button key={c} onClick={() => setInput(c)} className="rounded-full bg-violet-50 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 transition hover:bg-violet-600 hover:text-white">{c}</button>
+                <button key={c} onClick={() => setInput(c)} className="chip-anim rounded-full bg-violet-50 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 hover:bg-violet-600 hover:text-white">{c}</button>
               ))}
             </div>
             <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 p-4">
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Describe your symptoms…" className="flex-1 rounded-full bg-violet-50 px-5 py-3.5 text-sm font-semibold outline-none ring-violet-300 placeholder:text-[#8a7fb5] focus:ring-2" />
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Describe your symptoms…" className="field flex-1 rounded-full bg-violet-50 px-5 py-3.5 text-sm font-semibold outline-none ring-violet-300 placeholder:text-[#8a7fb5] focus:bg-white focus:ring-2" />
               <button className="grad-btn rounded-full p-3.5 text-white" aria-label="Send"><Send className="h-5 w-5" /></button>
             </form>
           </div>
@@ -247,10 +247,10 @@ export function Testimonials() {
       </Reveal>
       <Reveal delay={0.1} className="mx-auto mt-12 max-w-3xl">
         <div className="card-shadow relative overflow-hidden rounded-[2.5rem] bg-white p-8 text-center sm:p-12">
-          <Quote className="mx-auto h-10 w-10 fill-violet-100 text-violet-300" />
+          <Quote className="float-slow mx-auto h-10 w-10 fill-violet-100 text-violet-300" />
           <AnimatePresence mode="wait">
             <motion.figure key={idx} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -22 }} transition={{ duration: 0.5 }}>
-              <div className="mt-4 flex justify-center gap-1">{Array.from({ length: t.stars }).map((_, i) => <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" />)}</div>
+              <div className="mt-4 flex justify-center gap-1">{Array.from({ length: t.stars }).map((_, i) => <Star key={i} style={{ animationDelay: `${i * 90}ms` }} className="fade-up h-5 w-5 fill-amber-400 text-amber-400" />)}</div>
               <blockquote className="font-display mx-auto mt-5 max-w-2xl text-xl font-semibold leading-relaxed text-[#2b2150] sm:text-2xl">“{t.text}”</blockquote>
               <figcaption className="mt-6">
                 <span className="font-extrabold">{t.name}</span>
@@ -259,9 +259,9 @@ export function Testimonials() {
             </motion.figure>
           </AnimatePresence>
           <div className="mt-8 flex items-center justify-center gap-4">
-            <button onClick={() => setIdx((idx - 1 + testimonials.length) % testimonials.length)} className="rounded-full bg-violet-50 p-2.5 text-violet-800 ring-1 ring-violet-200 transition hover:bg-violet-600 hover:text-white" aria-label="Previous"><ChevronLeft className="h-5 w-5" /></button>
-            <div className="flex gap-2">{testimonials.map((_, i) => <button key={i} onClick={() => setIdx(i)} aria-label={`Story ${i + 1}`} className={`h-2.5 rounded-full transition-all ${i === idx ? "w-8 bg-gradient-to-r from-violet-600 to-pink-500" : "w-2.5 bg-violet-200"}`} />)}</div>
-            <button onClick={() => setIdx((idx + 1) % testimonials.length)} className="rounded-full bg-violet-50 p-2.5 text-violet-800 ring-1 ring-violet-200 transition hover:bg-violet-600 hover:text-white" aria-label="Next"><ChevronRight className="h-5 w-5" /></button>
+            <button onClick={() => setIdx((idx - 1 + testimonials.length) % testimonials.length)} className="rounded-full bg-violet-50 p-2.5 text-violet-800 ring-1 ring-violet-200 transition hover:-translate-x-0.5 hover:bg-violet-600 hover:text-white" aria-label="Previous"><ChevronLeft className="h-5 w-5" /></button>
+            <div className="flex gap-2">{testimonials.map((_, i) => <button key={i} onClick={() => setIdx(i)} aria-label={`Story ${i + 1}`} className={`h-2.5 rounded-full transition-all duration-500 hover:scale-125 ${i === idx ? "w-8 bg-gradient-to-r from-violet-600 to-pink-500" : "w-2.5 bg-violet-200"}`} />)}</div>
+            <button onClick={() => setIdx((idx + 1) % testimonials.length)} className="rounded-full bg-violet-50 p-2.5 text-violet-800 ring-1 ring-violet-200 transition hover:translate-x-0.5 hover:bg-violet-600 hover:text-white" aria-label="Next"><ChevronRight className="h-5 w-5" /></button>
           </div>
         </div>
       </Reveal>

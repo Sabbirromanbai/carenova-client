@@ -49,8 +49,8 @@ export default function ContactPage() {
 
       <section className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
         <Reveal>
-          <motion.div whileHover={{ scale: 1.005 }} className="flex flex-wrap items-center gap-4 rounded-[2rem] bg-gradient-to-r from-rose-600 to-pink-600 px-7 py-6 text-white shadow-[0_30px_60px_-25px_rgba(225,29,72,.7)]">
-            <span className="pulse-ring rounded-3xl bg-white/20 p-4 ring-1 ring-white/40"><Siren className="h-8 w-8" /></span>
+          <motion.div whileHover={{ scale: 1.005 }} className="grad-anim-rose flex flex-wrap items-center gap-4 rounded-[2rem] px-7 py-6 text-white shadow-[0_30px_60px_-25px_rgba(225,29,72,.7)]">
+            <span className="pulse-ring gentle-wiggle rounded-3xl bg-white/20 p-4 ring-1 ring-white/40"><Siren className="h-8 w-8" /></span>
             <div className="min-w-[220px] flex-1">
               <h2 className="font-display text-2xl font-extrabold">Medical emergency?</h2>
               <p className="font-medium text-rose-100">Do not wait for an online appointment. Call the national emergency number now.</p>
@@ -62,8 +62,8 @@ export default function ContactPage() {
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {channels.map((c, i) => (
             <Reveal key={c.title} delay={i * 0.06} className="h-full">
-              <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }} className="card-shadow h-full rounded-[2rem] bg-white p-6">
-                <span className={`inline-flex rounded-3xl bg-gradient-to-br ${c.tint} p-3.5 text-white shadow-lg`}><c.icon className="h-6 w-6" /></span>
+              <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }} className="card-shadow group h-full rounded-[2rem] bg-white p-6">
+                <span className={`icon-pop inline-flex rounded-3xl bg-gradient-to-br ${c.tint} p-3.5 text-white shadow-lg`}><c.icon className="h-6 w-6" /></span>
                 <h3 className="font-display mt-4 text-lg font-extrabold text-[#171233]">{c.title}</h3>
                 {c.lines.map((l) => <p key={l} className="mt-0.5 text-sm font-semibold text-[#554a7d]">{l}</p>)}
               </motion.div>
@@ -98,7 +98,7 @@ export default function ContactPage() {
                     className={`${inputCls} resize-none`} />
                 </div>
                 <button disabled={busy} className="grad-btn flex w-full items-center justify-center gap-2 rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
-                  <Send className="h-5 w-5" /> {busy ? "Sending ticket…" : "Send support ticket"}
+                  {busy ? <span className="btn-spinner" aria-hidden /> : <Send className="h-5 w-5" />} {busy ? "Sending ticket…" : "Send support ticket"}
                 </button>
               </div>
             </form>
@@ -113,7 +113,7 @@ export default function ContactPage() {
                 loading="lazy"
               />
               <div className="glass absolute bottom-5 left-5 right-5 flex items-center gap-3.5 rounded-3xl p-4 shadow-xl sm:right-auto">
-                <span className="rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><MapPin className="h-5 w-5" /></span>
+                <span className="float-slow rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><MapPin className="h-5 w-5" /></span>
                 <div>
                   <div className="font-display font-extrabold text-[#171233]">CareNova Head Office</div>
                   <div className="text-sm font-semibold text-[#554a7d]">Agrabad, Chattogram, Bangladesh</div>

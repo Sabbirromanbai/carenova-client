@@ -36,7 +36,7 @@ export default function Hero() {
           <motion.h1 {...fade(0.15)} className="font-display mt-6 text-[2.75rem] font-extrabold leading-[1.04] tracking-tight text-[#171233] sm:text-6xl lg:text-[4.4rem]">
             Smart Care.
             <br />
-            <span className="grad-text">Better Health.</span>
+            <span className="grad-text grad-text-anim">Better Health.</span>
             <br />
             <span className="text-[0.62em] font-bold text-[#3b2d6b]">Book a specialist in minutes.</span>
           </motion.h1>
@@ -47,15 +47,15 @@ export default function Hero() {
 
           <motion.form {...fade(0.35)} onSubmit={(e) => { e.preventDefault(); search(specialty, city); }}
             className="card-shadow mt-8 grid gap-2 rounded-[1.75rem] bg-white p-2.5 sm:grid-cols-[1.1fr_.6fr_1.25fr_auto] sm:items-center sm:rounded-full">
-            <label className="flex items-center gap-2.5 rounded-full bg-violet-50 px-4 py-3">
+            <label className="flex items-center gap-2.5 rounded-full bg-violet-50 px-4 py-3 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-violet-400">
               <Stethoscope className="h-5 w-5 shrink-0 text-violet-600" />
               <input value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder="Specialty" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
             </label>
-            <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
+            <label className="flex items-center gap-2.5 rounded-full px-4 py-3 ring-1 ring-transparent transition focus-within:bg-violet-50 focus-within:ring-violet-400">
               <MapPin className="h-5 w-5 shrink-0 text-pink-500" />
               <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
             </label>
-            <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
+            <label className="flex items-center gap-2.5 rounded-full px-4 py-3 ring-1 ring-transparent transition focus-within:bg-violet-50 focus-within:ring-violet-400">
               <MonitorSmartphone className="h-5 w-5 shrink-0 text-cyan-600" />
               <select className="w-full min-w-0 bg-transparent appearance-none pr-4 text-[13px] font-semibold outline-none" defaultValue="Online+Visit">
                 <option>Online+Visit</option><option>Online only</option><option>In-person only</option>
@@ -69,7 +69,7 @@ export default function Hero() {
           <motion.div {...fade(0.45)} className="mt-5 flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-[#554a7d]">Popular:</span>
             {chips.map((c) => (
-              <button key={c} onClick={() => (["Dhaka", "Chattogram"].includes(c) ? search("", c) : search(c, ""))} className="rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 transition hover:-translate-y-0.5 hover:bg-violet-600 hover:text-white">{c}</button>
+              <button key={c} onClick={() => (["Dhaka", "Chattogram"].includes(c) ? search("", c) : search(c, ""))} className="chip-anim rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 hover:bg-violet-600 hover:text-white">{c}</button>
             ))}
           </motion.div>
 
@@ -137,14 +137,14 @@ export default function Hero() {
 
           <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
             className="card-shadow absolute -bottom-6 left-5 flex max-w-[290px] items-start gap-3 rounded-3xl bg-[#1e1040] p-4 text-white sm:left-2">
-            <span className="rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 p-2.5"><Sparkles className="h-5 w-5" /></span>
+            <span className="float-slow rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 p-2.5"><Sparkles className="h-5 w-5" /></span>
             <div>
               <div className="text-sm font-extrabold">AI Triage</div>
               <p className="mt-0.5 text-[13px] leading-snug text-violet-200">“Migraine since morning” → <b className="text-white">Neurology</b> recommended</p>
             </div>
           </motion.div>
 
-          <div className="absolute -top-4 right-6 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-extrabold text-violet-800 shadow-lg">
+          <div className="float-slow absolute -top-4 right-6 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-extrabold text-violet-800 shadow-lg">
             <ShieldCheck className="h-4 w-4 text-emerald-500" /> SSLCommerz Secure
           </div>
         </motion.div>

@@ -26,7 +26,7 @@ export default function TermsPage() {
       />
       <section className="relative mx-auto max-w-4xl px-4 pb-24 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="card-shadow space-y-7 rounded-[2rem] bg-white p-6 ring-1 ring-violet-100 sm:p-10">
+          <div className="card-shadow list-stagger space-y-7 rounded-[2rem] bg-white p-6 ring-1 ring-violet-100 sm:p-10">
             {sections.map(([title, body]) => (
               <div key={title}>
                 <h2 className="font-display text-lg font-extrabold text-[#171233]">{title}</h2>

@@ -4,13 +4,13 @@ import { Sparkles, X } from "lucide-react";
 import { useState } from "react";
 
 export const inputCls =
-  "w-full rounded-2xl bg-violet-50/80 px-4 py-3 text-sm font-semibold text-[#171233] outline-none ring-1 ring-violet-200 transition placeholder:font-medium placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500";
+  "field w-full rounded-2xl bg-violet-50/80 px-4 py-3 text-sm font-semibold text-[#171233] outline-none ring-1 ring-violet-200 transition placeholder:font-medium placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500";
 export const labelCls = "mb-1.5 block text-[13px] font-extrabold text-[#3b2d6b]";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[12px] font-extrabold uppercase tracking-[0.16em] text-violet-700 shadow-sm ring-1 ring-violet-200">
-      <Sparkles className="h-3.5 w-3.5 text-pink-500" />
+      <Sparkles className="float-slow h-3.5 w-3.5 text-pink-500" />
       {children}
     </span>
   );
@@ -53,7 +53,7 @@ export function StatusPill({ status }: { status?: string }) {
   const s = status || "Pending";
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold capitalize ring-1 ${statusStyles[s] || "bg-violet-100 text-violet-700 ring-violet-200"}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span className={`h-1.5 w-1.5 rounded-full bg-current ${["Available","Pending","In-Progress"].includes(s) ? "heartbeat-dot" : ""}`} />
       {s}
     </span>
   );
@@ -111,11 +111,11 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
           className="overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-violet-100">
-          <div className="h-44 animate-pulse bg-gradient-to-br from-violet-200 via-violet-100 to-pink-100" />
+          <div className="skeleton-shine h-44" />
           <div className="space-y-3 p-5">
-            <div className="h-4 w-2/3 animate-pulse rounded-full bg-violet-100" />
-            <div className="h-3.5 w-1/2 animate-pulse rounded-full bg-violet-50" />
-            <div className="h-10 w-full animate-pulse rounded-full bg-violet-100" />
+            <div className="skeleton-shine h-4 w-2/3 rounded-full" />
+            <div className="skeleton-shine h-3.5 w-1/2 rounded-full" />
+            <div className="skeleton-shine h-10 w-full rounded-full" />
           </div>
         </motion.div>
       ))}
@@ -126,7 +126,7 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
 export function EmptyState({ icon, title, sub, action }: { icon: React.ReactNode; title: string; sub: string; action?: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="card-shadow rounded-[2rem] bg-white px-6 py-14 text-center">
-      <span className="mx-auto inline-flex rounded-3xl bg-gradient-to-br from-violet-600 to-pink-500 p-4 text-white shadow-lg">{icon}</span>
+      <span className="float-slow mx-auto inline-flex rounded-3xl bg-gradient-to-br from-violet-600 to-pink-500 p-4 text-white shadow-lg">{icon}</span>
       <h3 className="font-display mt-5 text-xl font-extrabold text-[#171233]">{title}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#554a7d]">{sub}</p>
       {action && <div className="mt-6">{action}</div>}
@@ -196,11 +196,11 @@ export function BarChart({ data, valueKey, labelKey, format }: { data: Record<st
         const v = values[i];
         return (
           <div key={i} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
-            <span className="text-[11px] font-extrabold text-violet-700 opacity-0 transition group-hover:opacity-100">{format ? format(v) : v}</span>
+            <span className="translate-y-1 text-[11px] font-extrabold text-violet-700 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">{format ? format(v) : v}</span>
             <motion.div
               initial={{ height: 0 }} whileInView={{ height: `${Math.max((v / max) * 82, 3)}%` }} viewport={{ once: true }}
               transition={{ duration: 0.8, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-12 rounded-t-2xl bg-gradient-to-t from-blue-600 via-violet-600 to-pink-500 shadow-[0_10px_24px_-10px_rgba(109,40,217,.7)]"
+              className="w-full max-w-12 rounded-t-2xl bg-gradient-to-t from-blue-600 via-violet-600 to-pink-500 shadow-[0_10px_24px_-10px_rgba(109,40,217,.7)] transition-[filter] duration-300 group-hover:brightness-125"
               style={{ minHeight: 6 }}
             />
             <span className="max-w-full truncate text-[11px] font-bold text-[#6b5f96]">{String(d[labelKey])}</span>

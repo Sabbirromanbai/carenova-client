@@ -43,7 +43,7 @@ export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doc
         <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-violet-800 backdrop-blur">{doc.department}</span>
         <button onClick={toggleSave} aria-label={saved ? "Remove from saved" : "Save specialist"}
           className={`absolute right-4 top-4 rounded-full p-2.5 shadow-lg backdrop-blur transition hover:scale-110 ${saved ? "bg-gradient-to-br from-rose-500 to-pink-600 text-white" : "bg-white/90 text-violet-700"}`}>
-          <Heart className={`h-4.5 w-4.5 ${saved ? "fill-current" : ""}`} />
+          <motion.span key={String(saved)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }} className="block"><Heart className={`h-4.5 w-4.5 ${saved ? "fill-current" : ""}`} /></motion.span>
         </button>
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2 text-white">
           <div className="min-w-0">
@@ -68,7 +68,7 @@ export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doc
         </div>
         {doc.nextSlot && (
           <div className="mt-3 flex items-center gap-2 rounded-2xl bg-violet-50 px-3.5 py-2.5 text-[13px] font-extrabold text-violet-800">
-            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+            <span className="heartbeat-dot h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
             <span className="truncate">Next slot: {prettySlot(doc.nextSlot)}</span>
           </div>
         )}

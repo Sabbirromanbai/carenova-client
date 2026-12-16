@@ -46,7 +46,7 @@ export default function ClinicsDepartments() {
                     className={`card-shadow group relative h-full overflow-hidden rounded-[2rem] p-7 ${dark ? "bg-gradient-to-br from-[#2a1065] via-violet-800 to-pink-700 text-white" : "bg-white"}`}>
                     <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${tints[i % tints.length]} opacity-15 blur-2xl transition group-hover:opacity-35`} />
                     <div className="relative flex items-start justify-between">
-                      <span className={`rounded-3xl bg-gradient-to-br ${tints[i % tints.length]} p-4 text-white shadow-lg`}><Icon className="h-7 w-7" /></span>
+                      <span className={`icon-pop rounded-3xl bg-gradient-to-br ${tints[i % tints.length]} p-4 text-white shadow-lg`}><Icon className="h-7 w-7" /></span>
                       <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${dark ? "bg-white/20 text-white" : "bg-violet-50 text-violet-700"}`}>
                         {d.doctorCount ?? 0} Doctors
                       </span>

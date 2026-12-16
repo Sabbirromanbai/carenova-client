@@ -216,7 +216,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
             {/* Booking panel */}
             <Reveal delay={0.1} className="lg:sticky lg:top-28">
               <div className="card-shadow overflow-hidden rounded-[2rem] bg-white ring-1 ring-violet-100">
-                <div className="bg-gradient-to-r from-blue-700 via-violet-700 to-pink-600 px-6 py-5 text-white">
+                <div className="grad-anim px-6 py-5 text-white">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide"><CalendarClock className="h-4.5 w-4.5" /> Book appointment</span>
                     {doctor.verified && <span className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"><BadgeCheck className="h-3.5 w-3.5" /> Verified</span>}
@@ -241,8 +241,8 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                           const active = selected?._id === s._id;
                           return (
                             <button key={s._id} disabled={booked} onClick={() => setSelected(s)}
-                              className={`rounded-2xl px-3 py-2.5 text-left ring-1 transition ${active
-                                ? "bg-gradient-to-br from-violet-600 to-pink-500 text-white shadow-lg ring-transparent"
+                              className={`slot-btn rounded-2xl px-3 py-2.5 text-left ring-1 ${active
+                                ? "slot-active bg-gradient-to-br from-violet-600 to-pink-500 text-white ring-transparent"
                                 : booked
                                   ? "cursor-not-allowed bg-rose-50 text-rose-400 ring-rose-100"
                                   : "bg-violet-50 text-violet-900 ring-violet-200 hover:bg-white hover:ring-violet-500"}`}>
@@ -259,7 +259,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                 </div>
                 <div className="space-y-4 border-t border-violet-100 px-6 py-5">
                   {selected && (
-                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200">
+                    <motion.div key={selected._id} initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 24 }} className="flex items-center justify-between rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200">
                       <span className="text-sm font-extrabold text-emerald-800">{fmtDate(selected.date)} · {selected.startTime}</span>
                       <StatusPill status="Available" />
                     </motion.div>
@@ -276,7 +276,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                   </div>
                   <button onClick={confirmAndPay} disabled={booking}
                     className="grad-btn flex w-full items-center justify-center gap-2 rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
-                    <CreditCard className="h-5 w-5" />
+                    {booking ? <span className="btn-spinner" aria-hidden /> : <CreditCard className="h-5 w-5" />}
                     {booking ? "Reserving your slot…" : `Confirm & Pay ${taka(selected?.fee ?? doctor.fee)}`}
                   </button>
                   <p className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#6b5f96]">

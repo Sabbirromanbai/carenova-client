@@ -57,8 +57,8 @@ export default function AboutPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             {values.map((v, i) => (
               <Reveal key={v.title} delay={i * 0.07} className="h-full">
-                <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }} className="card-shadow h-full rounded-[2rem] bg-white p-6">
-                  <span className={`inline-flex rounded-3xl bg-gradient-to-br ${v.tint} p-3.5 text-white shadow-lg`}><v.icon className="h-6 w-6" /></span>
+                <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }} className="card-shadow group h-full rounded-[2rem] bg-white p-6">
+                  <span className={`icon-pop inline-flex rounded-3xl bg-gradient-to-br ${v.tint} p-3.5 text-white shadow-lg`}><v.icon className="h-6 w-6" /></span>
                   <h3 className="font-display mt-4 text-lg font-extrabold text-[#171233]">{v.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#554a7d]">{v.desc}</p>
                 </motion.div>
@@ -103,7 +103,7 @@ export default function AboutPage() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((t, i) => (
             <Reveal key={t.name} delay={i * 0.07} className="h-full">
-              <motion.figure whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }} className="card-shadow flex h-full flex-col rounded-[2rem] bg-white p-6">
+              <motion.figure whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }} className="card-shadow group flex h-full flex-col rounded-[2rem] bg-white p-6">
                 <div className="flex gap-1">
                   {Array.from({ length: t.stars }).map((_, s) => (
                     <span key={s} className="text-lg leading-none text-amber-400">★</span>

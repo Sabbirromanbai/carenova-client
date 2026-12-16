@@ -43,9 +43,9 @@ export default function HowItWorksPage() {
           {steps.map((s, i) => (
             <Reveal key={s.title} delay={(i % 2) * 0.1} className="h-full">
               <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                className="card-shadow relative h-full overflow-hidden rounded-[2rem] bg-white p-7 sm:p-8">
+                className="card-shadow group relative h-full overflow-hidden rounded-[2rem] bg-white p-7 sm:p-8">
                 <span className="font-display absolute right-7 top-5 text-6xl font-extrabold text-violet-100">0{i + 1}</span>
-                <span className={`relative inline-flex rounded-3xl bg-gradient-to-br ${s.tint} p-4 text-white shadow-lg`}><s.icon className="h-7 w-7" /></span>
+                <span className={`icon-pop relative inline-flex rounded-3xl bg-gradient-to-br ${s.tint} p-4 text-white shadow-lg`}><s.icon className="h-7 w-7" /></span>
                 <h3 className="font-display relative mt-6 text-2xl font-extrabold text-[#171233]">{s.title}</h3>
                 <p className="relative mt-2.5 leading-relaxed text-[#554a7d]">{s.desc}</p>
                 <ul className="relative mt-5 space-y-2.5">
@@ -93,8 +93,8 @@ export default function HowItWorksPage() {
             { icon: CreditCard, title: "Honest pricing", desc: "The fee you see is the fee you pay — shown upfront on every profile." },
           ].map((c, i) => (
             <Reveal key={c.title} delay={i * 0.08} className="h-full">
-              <div className="card-shadow h-full rounded-[2rem] bg-white p-7">
-                <span className="inline-flex rounded-3xl bg-gradient-to-br from-violet-600 to-pink-500 p-3.5 text-white shadow-lg"><c.icon className="h-6 w-6" /></span>
+              <div className="card-shadow card-lift group h-full rounded-[2rem] bg-white p-7">
+                <span className="icon-pop inline-flex rounded-3xl bg-gradient-to-br from-violet-600 to-pink-500 p-3.5 text-white shadow-lg"><c.icon className="h-6 w-6" /></span>
                 <h3 className="font-display mt-5 text-xl font-extrabold text-[#171233]">{c.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-[#554a7d]">{c.desc}</p>
               </div>

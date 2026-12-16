@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { BadgeCheck, Heart, MapPin, Star } from "lucide-react";
 import { useState } from "react";
@@ -7,6 +8,7 @@ import { toast } from "sonner";
 import { api, errMsg, taka } from "@/lib/api";
 import type { Doctor } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
+import { doctorPhoto, prettySlot } from "@/lib/data";
 
 export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doctor; saved?: boolean }) {
   const { user } = useAuth();
@@ -30,9 +32,8 @@ export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doc
     <motion.article whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 280, damping: 22 }}
       className="card-shadow group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-violet-100">
       <div className="relative h-56 shrink-0 overflow-hidden bg-gradient-to-br from-violet-600 to-pink-500">
-        {doc.image && !imgErr ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={doc.image} alt={doc.name} onError={() => setImgErr(true)} className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-110" />
+        {doctorPhoto(doc.name, doc.image) && !imgErr ? (
+          <Image src={doctorPhoto(doc.name, doc.image)!} alt={doc.name} fill sizes="(max-width:768px) 100vw, 33vw" onError={() => setImgErr(true)} className="object-cover object-top transition duration-700 group-hover:scale-110" />
         ) : (
           <div className="font-display flex h-full items-center justify-center text-6xl font-extrabold text-white/90">
             {doc.name.replace(/^Dr\.\s*/i, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}
@@ -68,7 +69,7 @@ export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doc
         {doc.nextSlot && (
           <div className="mt-3 flex items-center gap-2 rounded-2xl bg-violet-50 px-3.5 py-2.5 text-[13px] font-extrabold text-violet-800">
             <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
-            <span className="truncate">Next slot: {doc.nextSlot}</span>
+            <span className="truncate">Next slot: {prettySlot(doc.nextSlot)}</span>
           </div>
         )}
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Baby, Bone, Brain, Building2, HeartPulse, MapPin, Sparkles, Star, Stethoscope, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -78,8 +79,7 @@ export default function ClinicsDepartments() {
                 className="card-shadow group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-violet-100">
                 <div className="relative h-48 shrink-0 overflow-hidden bg-gradient-to-br from-violet-700 to-pink-600">
                   {!imgErr[c.name] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.image} alt={c.name} onError={() => setImgErr((s) => ({ ...s, [c.name]: true }))} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                    <Image src={c.image} alt={c.name} fill sizes="(max-width:768px) 100vw, 33vw" onError={() => setImgErr((s) => ({ ...s, [c.name]: true }))} className="object-cover transition duration-700 group-hover:scale-110" />
                   ) : (
                     <div className="flex h-full items-center justify-center text-white"><Building2 className="h-16 w-16 opacity-80" /></div>
                   )}

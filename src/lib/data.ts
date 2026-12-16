@@ -94,3 +94,21 @@ export const faqs = [
   { q: "Is the AI Health Assistant a replacement for a doctor?", a: "No. Nova AI only triages your symptoms and recommends the right department and specialists. It does not diagnose or prescribe. In an emergency, always call 999 first." },
   { q: "I am a doctor. How do I join CareNova?", a: "Register with the Doctor / Specialist role, add your department, BMDC number, clinic and fee. Our admin team verifies your credentials, then you can publish slots and manage your patient queue from your dashboard." },
 ];
+
+/** Photo for a doctor: API image if present, else the matching demo portrait. */
+export function doctorPhoto(name?: string, image?: string): string | undefined {
+  if (image) return image;
+  return demoDoctors.find((d) => d.name.toLowerCase() === (name || "").toLowerCase())?.image;
+}
+
+/** "2026-12-16 16:00" -> "Wed, 16 Dec · 4:00 PM"; passes through friendly strings. */
+export function prettySlot(slot?: string): string {
+  if (!slot) return "";
+  const m = slot.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/);
+  if (!m) return slot;
+  const date = new Date(`${m[1]}T${m[2]}:${m[3]}:00`);
+  if (Number.isNaN(date.getTime())) return slot;
+  const day = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${day} · ${time}`;
+}

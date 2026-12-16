@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowRight, BadgeCheck, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
@@ -8,7 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { PageHero, Spinner } from "@/components/ui";
 import { api, taka } from "@/lib/api";
-import { demoDoctors } from "@/lib/data";
+import { demoDoctors, doctorPhoto } from "@/lib/data";
 import type { Doctor } from "@/lib/types";
 
 interface Msg {
@@ -124,7 +125,7 @@ function AiAssistant() {
                           </span>
                         )}
                         {m.urgency && (
-                          <span className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${m.urgency.toLowerCase() === "high" ? "bg-rose-100 text-rose-700" : m.urgency.toLowerCase() === "medium" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
+                          <span className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${["high", "emergency", "urgent"].includes(m.urgency.toLowerCase()) ? "bg-rose-100 text-rose-700" : m.urgency.toLowerCase() === "medium" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
                             <AlertTriangle className="h-3.5 w-3.5" /> Urgency: {m.urgency}
                           </span>
                         )}
@@ -135,9 +136,8 @@ function AiAssistant() {
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {m.doctors.map((d) => (
                         <div key={d._id} className="flex items-center gap-3.5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-violet-100">
-                          {d.image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={d.image} alt={d.name} className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top" />
+                          {doctorPhoto(d.name, d.image) ? (
+                            <Image src={doctorPhoto(d.name, d.image)!} alt={d.name} width={56} height={56} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top" />
                           ) : (
                             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 font-extrabold text-white">
                               {d.name.replace(/^Dr\.\s*/i, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}

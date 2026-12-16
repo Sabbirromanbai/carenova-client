@@ -1,6 +1,7 @@
 "use client";
 import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -13,7 +14,7 @@ import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import { EmptyState, Spinner, StatusPill, inputCls, labelCls } from "@/components/ui";
 import { api, errMsg, fmtDate, taka } from "@/lib/api";
-import { demoDoctors, demoSlots } from "@/lib/data";
+import { demoDoctors, demoSlots, doctorPhoto } from "@/lib/data";
 import type { Appointment, Doctor, Slot } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 
@@ -140,9 +141,8 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
               <Reveal>
                 <div className="card-shadow overflow-hidden rounded-[2rem] bg-white ring-1 ring-violet-100">
                   <div className="relative h-64 bg-gradient-to-br from-blue-700 via-violet-700 to-pink-600 sm:h-72">
-                    {doctor.image && !imgErr ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={doctor.image} alt={doctor.name} onError={() => setImgErr(true)} className="h-full w-full object-cover object-top" />
+                    {doctorPhoto(doctor.name, doctor.image) && !imgErr ? (
+                      <Image src={doctorPhoto(doctor.name, doctor.image)!} alt={doctor.name} fill sizes="(max-width:1024px) 100vw, 60vw" onError={() => setImgErr(true)} className="object-cover object-top" />
                     ) : (
                       <div className="font-display flex h-full items-center justify-center text-8xl font-extrabold text-white/90">
                         {doctor.name.replace(/^Dr\.\s*/i, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}

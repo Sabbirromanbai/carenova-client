@@ -62,7 +62,7 @@ function MockCheckout() {
           </div>
 
           <div className="card-shadow mt-7 overflow-hidden rounded-[2.25rem] bg-white ring-1 ring-violet-100">
-            <div className="bg-gradient-to-r from-blue-700 via-violet-700 to-pink-600 px-7 py-6 text-white">
+            <div className="grad-anim px-7 py-6 text-white">
               <p className="text-sm font-bold text-violet-200">Paying to CareNova</p>
               <div className="mt-1 flex items-end justify-between gap-3">
                 <span className="font-display text-4xl font-extrabold">{amount ? taka(amount) : "Consultation fee"}</span>
@@ -73,11 +73,11 @@ function MockCheckout() {
 
             <div className="px-7 py-6">
               <p className="text-[13px] font-extrabold uppercase tracking-wide text-[#6b5f96]">Choose payment method</p>
-              <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="list-stagger mt-3 grid grid-cols-2 gap-3">
                 {methods.map((m) => (
                   <button key={m.id} onClick={() => setMethod(m.id)}
-                    className={`flex items-center gap-3 rounded-3xl p-4 text-left ring-2 transition ${method === m.id ? "bg-violet-50 ring-violet-600" : "bg-white ring-violet-100 hover:ring-violet-300"}`}>
-                    <span className={`rounded-2xl bg-gradient-to-br ${m.tint} p-2.5 text-white`}><m.icon className="h-5 w-5" /></span>
+                    className={`group flex items-center gap-3 rounded-3xl p-4 text-left ring-2 transition duration-300 hover:-translate-y-0.5 ${method === m.id ? "scale-[1.02] bg-violet-50 shadow-[0_16px_32px_-16px_rgba(109,40,217,.6)] ring-violet-600" : "bg-white ring-violet-100 hover:ring-violet-300"}`}>
+                    <span className={`icon-pop rounded-2xl bg-gradient-to-br ${m.tint} p-2.5 text-white shadow-md`}><m.icon className="h-5 w-5" /></span>
                     <span>
                       <span className="font-display block font-extrabold text-[#171233]">{m.id}</span>
                       <span className="block text-xs font-semibold text-[#6b5f96]">{m.note}</span>
@@ -91,18 +91,18 @@ function MockCheckout() {
               </label>
               <input value={account} onChange={(e) => setAccount(e.target.value)}
                 placeholder={method === "Card" ? "4242 4242 4242 4242" : "01XXXXXXXXX"}
-                className="w-full rounded-2xl bg-violet-50/80 px-4 py-3.5 text-sm font-semibold outline-none ring-1 ring-violet-200 transition placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500" />
+                className="field w-full rounded-2xl bg-violet-50/80 px-4 py-3.5 text-sm font-semibold outline-none ring-1 ring-violet-200 placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500" />
               <p className="mt-2 text-xs font-semibold text-[#6b5f96]">Sandbox checkout — no real money moves. Any test number works.</p>
 
               <button onClick={pay} disabled={busy} className="grad-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
-                <Lock className="h-5 w-5" /> {busy ? "Processing payment…" : `Pay ${amount ? taka(amount) : ""} with ${method}`}
+                {busy ? <span className="btn-spinner" aria-hidden /> : <Lock className="h-5 w-5" />} {busy ? "Processing payment…" : `Pay ${amount ? taka(amount) : ""} with ${method}`}
               </button>
               <button onClick={() => router.push(`/payment/cancel?transactionId=${encodeURIComponent(transactionId)}`)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-violet-50 py-3.5 text-sm font-extrabold text-violet-800 ring-1 ring-violet-200 transition hover:bg-rose-50 hover:text-rose-600">
                 <XCircle className="h-4.5 w-4.5" /> Cancel and return to CareNova
               </button>
               <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#6b5f96]">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" /> Powered by SSLCommerz · PCI-DSS compliant gateway
+                <ShieldCheck className="float-slow h-4 w-4 text-emerald-500" /> Powered by SSLCommerz · PCI-DSS compliant gateway
               </p>
             </div>
           </div>

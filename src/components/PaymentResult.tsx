@@ -16,10 +16,10 @@ export default function PaymentResult({ kind }: { kind: "fail" | "cancel" }) {
         <div className="relative mx-auto max-w-2xl px-4 sm:px-6">
           <motion.div initial={{ opacity: 0, y: 34 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="card-shadow overflow-hidden rounded-[2.5rem] bg-white text-center ring-1 ring-violet-100">
-            <div className={`px-7 py-12 text-white ${fail ? "bg-gradient-to-br from-rose-500 via-pink-600 to-violet-700" : "bg-gradient-to-br from-violet-700 via-purple-600 to-pink-500"}`}>
+            <div className={`px-7 py-12 text-white ${fail ? "grad-anim-rose" : "grad-anim"}`}>
               <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.25 }}
                 className="mx-auto inline-flex rounded-full bg-white/20 p-5 ring-1 ring-white/40">
-                <XCircle className="h-14 w-14" />
+                <XCircle className="gentle-wiggle h-14 w-14" />
               </motion.span>
               <h1 className="font-display mt-5 text-4xl font-extrabold">{fail ? "Payment Failed" : "Payment Cancelled"}</h1>
               <p className="mx-auto mt-2 max-w-md font-medium text-violet-100">

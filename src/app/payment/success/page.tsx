@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { CalendarClock, CheckCircle2, Download, LayoutDashboard, ReceiptText } from "lucide-react";
+import { CalendarClock, Download, LayoutDashboard, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -13,6 +13,17 @@ import { downloadReceipt } from "@/lib/receipt";
 import type { Payment } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 import { dashboardPath } from "@/lib/types";
+
+const CONFETTI = Array.from({ length: 38 }, (_, i) => ({
+  left: (i * 53) % 100,
+  delay: ((i * 37) % 90) / 100,
+  dur: 2.3 + ((i * 29) % 10) / 6,
+  drift: ((i * 61) % 160) - 80,
+  spin: 360 + ((i * 47) % 540),
+  size: 6 + (i % 4) * 2.5,
+  round: i % 3 === 0,
+  color: ["#6d28d9", "#ec4899", "#2563eb", "#06b6d4", "#f59e0b", "#10b981"][i % 6],
+}));
 
 function Success() {
   const params = useSearchParams();
@@ -37,15 +48,30 @@ function Success() {
     <main>
       <Navbar />
       <section className="relative overflow-hidden pb-24 pt-36">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-full overflow-hidden">
+          {CONFETTI.map((c, i) => (
+            <span key={i} className="confetti-piece"
+              style={{
+                left: `${c.left}%`, width: c.size, height: c.round ? c.size : c.size * 0.45,
+                background: c.color, borderRadius: c.round ? "50%" : 2,
+                ["--delay" as string]: `${c.delay}s`, ["--dur" as string]: `${c.dur}s`,
+                ["--drift" as string]: `${c.drift}px`, ["--spin" as string]: `${c.spin}deg`,
+              }} />
+          ))}
+        </div>
         <div className="blob absolute -left-32 top-16 h-96 w-96 rounded-full bg-emerald-300/40" />
         <div className="blob absolute -right-24 top-48 h-80 w-80 rounded-full bg-violet-400/40" style={{ animationDelay: "-6s" }} />
         <div className="relative mx-auto max-w-2xl px-4 sm:px-6">
           <motion.div initial={{ opacity: 0, y: 34 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="card-shadow overflow-hidden rounded-[2.5rem] bg-white text-center ring-1 ring-violet-100">
-            <div className="bg-gradient-to-br from-emerald-500 via-teal-500 to-violet-600 px-7 py-12 text-white">
-              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.25 }}
-                className="mx-auto inline-flex rounded-full bg-white/20 p-5 ring-1 ring-white/40">
-                <CheckCircle2 className="h-14 w-14" />
+            <div className="grad-anim-emerald px-7 py-12 text-white">
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.2 }}
+                className="mx-auto inline-flex rounded-full bg-white/20 p-4 ring-1 ring-white/40">
+                <svg viewBox="0 0 100 100" className="h-16 w-16" fill="none" aria-hidden>
+                  <circle cx="50" cy="50" r="48" stroke="rgba(255,255,255,.45)" strokeWidth="4" />
+                  <circle className="check-circle" cx="50" cy="50" r="48" stroke="#fff" strokeWidth="5" strokeLinecap="round" transform="rotate(-90 50 50)" />
+                  <path className="check-mark" d="M32 51 L45 64 L70 38" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </motion.span>
               <h1 className="font-display mt-5 text-4xl font-extrabold">Appointment Confirmed!</h1>
               <p className="mx-auto mt-2 max-w-md font-medium text-emerald-50">
@@ -53,7 +79,7 @@ function Success() {
               </p>
             </div>
             <div className="px-7 py-8 sm:px-10">
-              <div className="space-y-3 text-left">
+              <div className="list-stagger space-y-3 text-left">
                 {[
                   { label: "Transaction ID", value: transactionId || payment?.transactionId || "—" },
                   ...(a?.bookingRef ? [{ label: "Booking reference", value: a.bookingRef }] : []),

@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lavender: #f4f1ff;
+  --color-lavender-deep: #e9e2ff;
+  --color-violet-brand: #6d28d9;
+  --color-violet-ink: #1e1040;
+  --color-pink-brand: #ec4899;
+  --color-navy-ink: #171233;
+  --color-cyan-brand: #06b6d4;
+  --font-display: var(--font-sora), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #f4f1ff; color: #171233; font-family: var(--font-body); overflow-x: hidden; }
+::selection { background: #6d28d9; color: #fff; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #ece6ff; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#6d28d9, #ec4899); border-radius: 99px; }
+
+.font-display { font-family: var(--font-display); }
+.grad-text { background: linear-gradient(92deg, #2563eb, #6d28d9 45%, #ec4899); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-btn { background: linear-gradient(92deg, #2563eb, #6d28d9 50%, #ec4899); background-size: 160% 100%; transition: background-position .45s ease, transform .25s ease, box-shadow .25s ease; box-shadow: 0 12px 30px -10px rgba(109,40,217,.55); }
+.grad-btn:hover { background-position: 90% 0; transform: translateY(-2px); box-shadow: 0 18px 36px -10px rgba(236,72,153,.55); }
+.glass { background: rgba(255,255,255,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.card-shadow { box-shadow: 0 20px 45px -22px rgba(46,16,101,.35); }
+.card-shadow:hover { box-shadow: 0 32px 60px -24px rgba(109,40,217,.45); }
+
+@keyframes blobFloat { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(40px,-30px) scale(1.08); } 66% { transform: translate(-30px,25px) scale(.94); } }
+.blob { animation: blobFloat 14s ease-in-out infinite; filter: blur(60px); }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 30s linear infinite; }
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(236,72,153,.45); } 70% { box-shadow: 0 0 0 12px rgba(236,72,153,0); } 100% { box-shadow: 0 0 0 0 rgba(236,72,153,0); } }
+.pulse-ring { animation: pulseRing 2.2s infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.ghost-word { -webkit-text-stroke: 1.5px rgba(109,40,217,.16); color: transparent; user-select: none; }

@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { Sora, Inter } from "next/font/google";
+import { Toaster } from "sonner";
+import "./globals.css";
+
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400","600","700","800"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+export const metadata: Metadata = {
+  title: "CareNova — Smart Care. Better Health.",
+  description: "Book verified specialist doctors in Bangladesh — in-person and online. AI health triage, real-time slots, secure SSLCommerz payment.",
+  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={`${sora.variable} ${inter.variable} antialiased`}>
+        {children}
+        <Toaster richColors position="top-center" />
+      </body>
+    </html>
+  );
+}

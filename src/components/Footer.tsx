@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import Reveal from "./Reveal";
 import BrandLogo from "./BrandLogo";
+import { PaymentLogoStrip } from "./PaymentLogos";
 
 function XIcon() {
   return (
@@ -85,6 +86,10 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 pt-6 sm:px-6 lg:flex-row lg:px-8">
+            <p className="text-[13px] font-extrabold uppercase tracking-wide text-violet-300">We accept</p>
+            <PaymentLogoStrip className="justify-center" />
+          </div>
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-[13px] text-violet-300 sm:px-6 lg:flex-row lg:px-8 lg:text-left">
             <p>© {new Date().getFullYear()} CareNova. All rights reserved.</p>
             <p className="max-w-2xl">Health disclaimer: CareNova connects patients with independent licensed practitioners. Content and AI guidance on this platform are informational and not a substitute for professional medical advice, diagnosis or treatment.</p>

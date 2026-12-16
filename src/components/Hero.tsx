@@ -1,16 +1,10 @@
 "use client";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { BadgeCheck, CalendarClock, MapPin, MonitorSmartphone, Search, ShieldCheck, Sparkles, Star, Stethoscope } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Counter } from "./Reveal";
-
-const Hero3D = dynamic(() => import("./Hero3D"), {
-  ssr: false,
-  loading: () => <div className="h-full w-full rounded-[2.5rem] bg-gradient-to-br from-blue-500/30 via-violet-500/40 to-pink-500/30 blur-sm" />,
-});
 
 const chips = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Dhaka", "Chattogram"];
 const fade = (d: number) => ({ initial: { opacity: 0, y: 34 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: d, ease: [0.22, 1, 0.36, 1] as const } });
@@ -95,9 +89,34 @@ export default function Hero() {
 
         <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative mx-auto w-full max-w-[560px]">
           <div className="relative h-[430px] overflow-hidden rounded-[2.75rem] bg-gradient-to-br from-[#2a1065] via-[#4c1d95] to-[#9d174d] shadow-[0_45px_90px_-35px_rgba(76,29,149,.75)] sm:h-[520px]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_15%,rgba(34,211,238,.45),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(236,72,153,.5),transparent_45%)]" />
-            <div className="absolute inset-0"><Hero3D /></div>
-            <div className="absolute left-5 top-5 rounded-full bg-white/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur">3D Care Ecosystem</div>
+            {/* Hero care moment — Pexels free stock video by Pavel Danilyuk (https://www.pexels.com/video/a-female-doctor-using-a-stethoscope-on-a-patient-7579594/), trimmed to a 3s loop */}
+            <video
+              className="absolute inset-0 h-full w-full object-cover"
+              src="/hero-care.mp4"
+              poster="/hero-care-poster.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Doctor gently checking a young patient with a stethoscope"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#2a1065]/55 via-transparent to-violet-600/20" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_15%,rgba(34,211,238,.28),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(236,72,153,.35),transparent_45%)]" />
+            <svg className="absolute bottom-16 left-0 w-full opacity-70" viewBox="0 0 560 60" fill="none" aria-hidden="true">
+              <motion.path
+                d="M0 30 H150 L175 8 L205 52 L230 30 H360 L385 12 L412 48 L435 30 H560"
+                stroke="url(#pulseGrad)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+                initial={{ pathLength: 0 }} animate={{ pathLength: [0, 1, 1] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              />
+              <defs>
+                <linearGradient id="pulseGrad" x1="0" x2="560" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#22d3ee" /><stop offset="0.55" stopColor="#a78bfa" /><stop offset="1" stopColor="#ec4899" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div className="absolute left-5 top-5 rounded-full bg-white/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur">Live Care Moments</div>
           </div>
 
           <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}

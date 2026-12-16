@@ -3,6 +3,7 @@ import { Sora, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import BackToTop from "@/components/BackToTop";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400","600","700","800"] });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${sora.variable} ${inter.variable} antialiased`}>
         <AuthProvider>{children}</AuthProvider>
+        <BackToTop />
         <Toaster position="top-center" closeButton expand visibleToasts={4} toastOptions={{ duration: 4200 }} />
       </body>
     </html>

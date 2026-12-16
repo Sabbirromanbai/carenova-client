@@ -1,9 +1,11 @@
 import Image from "next/image";
 
 /**
- * Theme-aware CareNova logo.
- * Light: Sabbir's full lockup (navy "Care" reads well on lavender).
- * Dark: icon + white/gradient wordmark — no white box, navy never on dark.
+ * Theme-aware, animated CareNova logo.
+ * Light: Sabbir's full lockup with a gentle float + gradient shine sweep
+ * (on load and on hover). Dark: floating icon + white/animated-gradient
+ * wordmark with a heartbeat pulse dot. All motion is transform/opacity
+ * only and disabled under prefers-reduced-motion (see globals.css).
  * `onDark` forces the dark variant (footer / dashboard sidebar).
  */
 export default function BrandLogo({
@@ -22,10 +24,11 @@ export default function BrandLogo({
 
   const darkVariant = (
     <span className="flex items-center gap-2.5">
-      <Image src="/logo-icon.png" alt="" width={64} height={56} priority={priority} className={iconCls} />
+      <Image src="/logo-icon.png" alt="" width={64} height={56} priority={priority} className={`${iconCls} logo-float drop-shadow-[0_8px_18px_rgba(124,58,237,0.5)]`} />
       <span className="leading-none">
         <span className={`font-display block font-extrabold tracking-tight text-white ${nameCls}`}>
-          Care<span className="grad-text">Nova</span>
+          Care<span className="grad-text grad-text-anim">Nova</span>
+          <span aria-hidden className="heartbeat-dot ml-1 inline-block h-[0.32em] w-[0.32em] rounded-full bg-gradient-to-br from-pink-400 to-rose-500 align-baseline" />
         </span>
         <span className={`mt-1 block font-bold tracking-wide text-violet-300 ${tagCls}`}>
           Smart Care. Better Health.
@@ -34,18 +37,20 @@ export default function BrandLogo({
     </span>
   );
 
-  if (onDark) return <span className="inline-flex">{darkVariant}</span>;
+  if (onDark) return <span className="group inline-flex">{darkVariant}</span>;
 
   return (
-    <span className="inline-flex items-center">
-      <Image
-        src="/logo.png"
-        alt="CareNova — Smart Care. Better Health."
-        width={220}
-        height={72}
-        priority={priority}
-        className={`${imgCls} dark:hidden`}
-      />
+    <span className="group inline-flex items-center">
+      <span className="logo-shine inline-flex dark:hidden">
+        <Image
+          src="/logo.png"
+          alt="CareNova — Smart Care. Better Health."
+          width={220}
+          height={72}
+          priority={priority}
+          className={`${imgCls} logo-float`}
+        />
+      </span>
       <span className="hidden dark:inline-flex">{darkVariant}</span>
     </span>
   );

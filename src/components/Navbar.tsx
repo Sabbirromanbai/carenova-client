@@ -66,8 +66,14 @@ export default function Navbar() {
             const active = pathname === l.href;
             return (
               <Link key={l.label} href={l.href}
-                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition ${active ? "bg-gradient-to-r from-violet-600 to-pink-500 text-white shadow-lg" : "text-[#2b2150] hover:bg-white hover:text-violet-700 hover:shadow-sm"}`}>
-                {l.label === "AI Health Assistant" ? <span className="inline-flex items-center gap-1.5"><Sparkles className={`h-4 w-4 ${active ? "text-white" : "text-pink-500"}`} />{l.label}</span> : l.label}
+                className={`relative whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition hover:-translate-y-px ${active ? "text-white" : "text-[#2b2150] hover:bg-white hover:text-violet-700 hover:shadow-sm"}`}>
+                {active && (
+                  <motion.span layoutId="nav-active-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 shadow-lg" />
+                )}
+                <span className="relative z-10">
+                  {l.label === "AI Health Assistant" ? <span className="inline-flex items-center gap-1.5"><Sparkles className={`h-4 w-4 ${active ? "text-white" : "text-pink-500"}`} />{l.label}</span> : l.label}
+                </span>
               </Link>
             );
           })}
@@ -125,7 +131,7 @@ export default function Navbar() {
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="glass overflow-hidden xl:hidden">
             <div className="space-y-1 px-5 pb-5 pt-2">
-              {links.map((l) => <Link key={l.label} href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl bg-white/70 px-4 py-3 font-semibold text-[#2b2150]">{l.label}</Link>)}
+              {links.map((l, i) => <Link key={l.label} href={l.href} onClick={() => setOpen(false)} style={{ animationDelay: `${i * 55}ms` }} className="fade-up block rounded-2xl bg-white/70 px-4 py-3 font-semibold text-[#2b2150] transition hover:bg-white hover:text-violet-700">{l.label}</Link>)}
               {user ? (
                 <>
                   <Link href={dashboardPath[user.role]} onClick={() => setOpen(false)} className="block rounded-2xl bg-white/70 px-4 py-3 font-semibold text-[#2b2150]">{roleLabel[user.role]} Dashboard</Link>

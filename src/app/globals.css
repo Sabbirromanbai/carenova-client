@@ -100,3 +100,108 @@ button:active { transform: scale(.98); }
 html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, .35) !important; }
 html.dark .bg-emerald-50 { background-color: rgba(6, 78, 59, .35) !important; }
 html.dark .bg-rose-50 { background-color: rgba(136, 19, 55, .35) !important; }
+
+/* ---------- Animation system (transform/opacity only, 60fps) ---------- */
+@keyframes logoFloat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-1.6deg); } }
+.logo-float { animation: logoFloat 4.2s ease-in-out infinite; will-change: transform; }
+.group:hover .logo-float { animation-duration: 1.15s; }
+@keyframes shineSweep { from { transform: translateX(-160%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
+.logo-shine { position: relative; overflow: hidden; border-radius: 14px; }
+.logo-shine::after {
+  content: ""; position: absolute; inset: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: shineSweep 1.5s ease .55s 1 both;
+}
+.group:hover .logo-shine::after { animation: shineSweep .9s ease 0s 1 both; }
+@keyframes heartbeat { 0%,100% { transform: scale(1); } 12% { transform: scale(1.45); } 24% { transform: scale(1); } 36% { transform: scale(1.3); } 52% { transform: scale(1); } }
+.heartbeat-dot { display: inline-block; animation: heartbeat 1.9s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(236,72,153,.5); }
+@keyframes gradShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.grad-text-anim { background-size: 220% 100%; animation: gradShift 5s ease-in-out infinite; }
+.grad-anim { background-image: linear-gradient(92deg,#2563eb,#6d28d9,#ec4899,#6d28d9,#2563eb); background-size: 220% 100%; animation: gradShift 7s ease-in-out infinite; }
+.grad-anim-emerald { background-image: linear-gradient(92deg,#059669,#0d9488,#6d28d9,#0d9488,#059669); background-size: 220% 100%; animation: gradShift 7s ease-in-out infinite; }
+.grad-anim-rose { background-image: linear-gradient(92deg,#e11d48,#db2777,#6d28d9,#db2777,#e11d48); background-size: 220% 100%; animation: gradShift 7s ease-in-out infinite; }
+
+/* gradient button shine sweep on hover */
+.grad-btn { position: relative; overflow: hidden; }
+.grad-btn::after {
+  content: ""; position: absolute; inset: 0; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: translateX(-180%) skewX(-18deg); transition: transform .65s ease;
+}
+.grad-btn:hover::after { transform: translateX(280%) skewX(-18deg); }
+
+/* card + icon micro-interactions */
+.card-lift { transition: transform .38s cubic-bezier(.22,1,.36,1), box-shadow .38s ease; }
+.card-lift:hover { transform: translateY(-6px); box-shadow: 0 34px 64px -26px rgba(109,40,217,.55); }
+.icon-pop { transition: transform .38s cubic-bezier(.34,1.56,.64,1); }
+.group:hover .icon-pop { transform: scale(1.14) rotate(-7deg); }
+.chip-anim { transition: transform .25s ease, background-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.chip-anim:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgba(109,40,217,.6); }
+.chip-anim:active:not(:disabled) { transform: translateY(0) scale(.97); }
+.link-slide { display: inline-block; transition: transform .28s ease, color .28s ease; }
+.link-slide:hover { transform: translateX(5px); color: #f9a8d4; }
+.social-btn { transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .3s ease, box-shadow .3s ease; }
+.social-btn:hover { transform: translateY(-4px) rotate(-6deg) scale(1.08); box-shadow: 0 16px 30px -12px rgba(236,72,153,.75); }
+
+/* form focus glow */
+.field { transition: box-shadow .3s ease, background-color .3s ease, transform .3s ease; }
+.field:focus { box-shadow: 0 0 0 5px rgba(124,58,237,.16), 0 12px 28px -18px rgba(109,40,217,.55); }
+
+/* booking slot buttons */
+.slot-btn { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, background-color .25s ease; }
+.slot-btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.025); box-shadow: 0 14px 28px -14px rgba(109,40,217,.65); }
+.slot-btn:active:not(:disabled) { transform: scale(.97); }
+@keyframes slotPop { 0% { transform: scale(.94); } 55% { transform: scale(1.045); } 100% { transform: scale(1); } }
+.slot-active { animation: slotPop .38s cubic-bezier(.34,1.56,.64,1) both; box-shadow: 0 16px 32px -14px rgba(236,72,153,.8); }
+
+/* staggered entrances for table rows + lists */
+@keyframes rowIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.stagger-rows > tr, .list-stagger > * { animation: rowIn .55s cubic-bezier(.22,1,.36,1) both; }
+.stagger-rows > tr:nth-child(2), .list-stagger > *:nth-child(2) { animation-delay: .05s; }
+.stagger-rows > tr:nth-child(3), .list-stagger > *:nth-child(3) { animation-delay: .1s; }
+.stagger-rows > tr:nth-child(4), .list-stagger > *:nth-child(4) { animation-delay: .15s; }
+.stagger-rows > tr:nth-child(5), .list-stagger > *:nth-child(5) { animation-delay: .2s; }
+.stagger-rows > tr:nth-child(6), .list-stagger > *:nth-child(6) { animation-delay: .25s; }
+.stagger-rows > tr:nth-child(7), .list-stagger > *:nth-child(7) { animation-delay: .3s; }
+.stagger-rows > tr:nth-child(8), .list-stagger > *:nth-child(8) { animation-delay: .35s; }
+.stagger-rows > tr:nth-child(9), .list-stagger > *:nth-child(9) { animation-delay: .4s; }
+.stagger-rows > tr:nth-child(n+10), .list-stagger > *:nth-child(n+10) { animation-delay: .45s; }
+.stagger-rows > tr { transition: background-color .25s ease; }
+.stagger-rows > tr:hover { background-color: rgba(124,58,237,.055); }
+html.dark .stagger-rows > tr:hover { background-color: rgba(167,139,250,.12); }
+.fade-up { animation: rowIn .6s cubic-bezier(.22,1,.36,1) both; }
+
+/* skeleton shimmer */
+.skeleton-shine { background: linear-gradient(100deg, #e9e2ff 30%, #f7f3ff 50%, #fbcfe8 70%, #e9e2ff 90%); background-size: 220% 100%; animation: shimmer 1.6s linear infinite; }
+html.dark .skeleton-shine { background: linear-gradient(100deg, rgba(76,29,149,.45) 30%, rgba(124,58,237,.55) 50%, rgba(219,39,119,.4) 70%, rgba(76,29,149,.45) 90%); background-size: 220% 100%; }
+
+/* marquee edge fade */
+.marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+
+/* payment success: drawn checkmark + confetti-lite */
+@keyframes drawStroke { to { stroke-dashoffset: 0; } }
+.check-circle { stroke-dasharray: 302; stroke-dashoffset: 302; animation: drawStroke .9s cubic-bezier(.65,0,.35,1) .25s both; }
+.check-mark { stroke-dasharray: 60; stroke-dashoffset: 60; animation: drawStroke .55s cubic-bezier(.65,0,.35,1) 1s both; }
+@keyframes confettiFall {
+  0% { opacity: 0; transform: translate3d(0,-6vh,0) rotate(0deg); }
+  8% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift,0px), 46vh, 0) rotate(var(--spin,540deg)); }
+}
+.confetti-piece { position: absolute; top: 0; pointer-events: none; animation: confettiFall var(--dur,2.6s) cubic-bezier(.2,.6,.4,1) var(--delay,0s) both; will-change: transform, opacity; }
+@keyframes gentleWiggle { 0%,100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-4deg) scale(1.04); } 55% { transform: rotate(3deg) scale(1.02); } 80% { transform: rotate(-1.5deg); } }
+.gentle-wiggle { animation: gentleWiggle 2.6s ease-in-out infinite; }
+@keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spinSlow 9s linear infinite; }
+.btn-spinner { display: inline-block; height: 1.05em; width: 1.05em; border-radius: 999px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spinSlow .7s linear infinite; vertical-align: -0.18em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-float, .heartbeat-dot, .grad-text-anim, .grad-anim, .grad-anim-emerald, .grad-anim-rose,
+  .gentle-wiggle, .float-slow, .spin-slow, .confetti-piece, .skeleton-shine { animation: none !important; }
+  .confetti-piece { display: none !important; }
+  .logo-shine::after, .grad-btn::after { display: none !important; }
+  .check-circle, .check-mark { stroke-dashoffset: 0 !important; animation: none !important; }
+  .stagger-rows > tr, .list-stagger > *, .fade-up, .slot-active { animation-delay: 0s !important; }
+}

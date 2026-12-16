@@ -236,7 +236,8 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                       <h3 className="text-[13px] font-extrabold uppercase tracking-wide text-[#6b5f96]">{fmtDate(date)}</h3>
                       <div className="mt-2.5 grid grid-cols-2 gap-2">
                         {daySlots.map((s) => {
-                          const booked = s.status !== "Available";
+                          const isPast = new Date(`${s.date?.slice(0, 10)}T${/^\d{1,2}:\d{2}$/.test(s.startTime) ? s.startTime : "23:59"}:00`).getTime() < Date.now();
+                          const booked = String(s.status).toLowerCase() !== "available" || isPast;
                           const active = selected?._id === s._id;
                           return (
                             <button key={s._id} disabled={booked} onClick={() => setSelected(s)}
@@ -247,7 +248,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                                   : "bg-violet-50 text-violet-900 ring-violet-200 hover:bg-white hover:ring-violet-500"}`}>
                               <span className="block text-sm font-extrabold">{s.startTime}</span>
                               <span className={`mt-0.5 flex items-center gap-1 text-[11px] font-bold ${active ? "text-violet-100" : booked ? "text-rose-400" : "text-[#6b5f96]"}`}>
-                                <MonitorSmartphone className="h-3 w-3" /> {s.mode} · {booked ? "Booked" : "Available"}
+                                <MonitorSmartphone className="h-3 w-3" /> {s.mode} · {isPast ? "Passed" : booked ? "Booked" : "Available"}
                               </span>
                             </button>
                           );

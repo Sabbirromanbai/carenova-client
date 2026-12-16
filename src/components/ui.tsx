@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, Sparkles, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { useState } from "react";
 
 export const inputCls =
@@ -61,9 +61,46 @@ export function StatusPill({ status }: { status?: string }) {
 
 export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-16 text-violet-700">
-      <Loader2 className="h-9 w-9 animate-spin" />
-      <p className="text-sm font-bold">{label}</p>
+    <div className="flex flex-col items-center justify-center gap-4 py-16" role="status" aria-label={label}>
+      <div className="relative flex h-24 w-24 items-center justify-center">
+        {/* soft pulse halo */}
+        <span className="absolute inset-0 animate-ping rounded-full bg-violet-400/25" />
+        {/* spinning gradient ring */}
+        <span
+          className="absolute inset-0 animate-spin rounded-full"
+          style={{
+            background: "conic-gradient(from 0deg, transparent 0%, #2563eb 25%, #7c3aed 55%, #ec4899 80%, transparent 100%)",
+            WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px))",
+            mask: "radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px))",
+            animationDuration: "1.4s",
+          }}
+        />
+        {/* orbiting dot */}
+        <span className="absolute inset-0 animate-spin" style={{ animationDuration: "2.8s", animationDirection: "reverse" }}>
+          <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.8)]" />
+        </span>
+        {/* CareNova logo, gentle heartbeat scale */}
+        <motion.img
+          src="/logo-icon.png"
+          alt="CareNova"
+          className="relative h-14 w-14 object-contain drop-shadow-[0_6px_16px_rgba(124,58,237,0.45)]"
+          animate={{ scale: [1, 1.12, 1, 1.08, 1] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+      <p className="flex items-center gap-1.5 text-sm font-extrabold text-violet-800 dark:text-violet-200">
+        {label}
+        <span className="flex gap-1">
+          {[0, 1, 2].map((i) => (
+            <motion.span
+              key={i}
+              className="h-1.5 w-1.5 rounded-full bg-gradient-to-br from-violet-600 to-pink-500"
+              animate={{ opacity: [0.25, 1, 0.25], y: [0, -3, 0] }}
+              transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.18 }}
+            />
+          ))}
+        </span>
+      </p>
     </div>
   );
 }

@@ -1,0 +1,209 @@
+"use client";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertTriangle, ArrowRight, BadgeCheck, Send, ShieldCheck, Sparkles, Star } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { PageHero, Spinner } from "@/components/ui";
+import { api, taka } from "@/lib/api";
+import { demoDoctors } from "@/lib/data";
+import type { Doctor } from "@/lib/types";
+
+interface Msg {
+  from: "user" | "ai";
+  text: string;
+  department?: string;
+  urgency?: string;
+  doctors?: Doctor[];
+}
+
+const chips = ["বুকে ব্যথা হচ্ছে", "Migraine since morning", "Fever for 3 days", "Skin rash and itching", "বাচ্চার জ্বর", "Back pain for a week"];
+const DISCLAIMER = "Nova AI provides triage guidance only and does not replace professional medical advice, diagnosis or treatment. In an emergency, call 999 immediately.";
+
+const triageRules: { keys: string[]; department: string; urgency: string; reply: string }[] = [
+  { keys: ["chest", "বুকে", "heart", "হার্ট", "breath", "শ্বাস"], department: "Cardiology", urgency: "High", reply: "Chest discomfort can be serious, especially with breathlessness or pain spreading to the arm or jaw. Please see a Cardiology specialist today — and if the pain is severe right now, call 999 immediately." },
+  { keys: ["migraine", "headache", "মাথা", "মাথাব্যথা", "dizzy", "মাথা ঘোরা"], department: "Neurology", urgency: "Medium", reply: "Headache with nausea or dizziness often needs a neurology review to rule out migraine patterns or nerve issues. A Neurology specialist can examine you and plan treatment." },
+  { keys: ["baby", "child", "বাচ্চা", "শিশু", "বাবু"], department: "Pediatrics", urgency: "Medium", reply: "For your child's symptoms, a Pediatrics specialist is the safest choice — they check growth, fever patterns and vaccination status together." },
+  { keys: ["skin", "rash", "চুলকানি", "ত্বক", "allergy", "এলার্জি", "acne"], department: "Dermatology", urgency: "Low", reply: "Skin rash and itching are best assessed by a Dermatology specialist, who can identify allergy, infection or eczema and prescribe the right treatment." },
+  { keys: ["back", "bone", "joint", "knee", "হাঁটু", "কোমর", "ব্যথা পায়ে", "fracture"], department: "Orthopedics", urgency: "Medium", reply: "Persistent bone, joint or back pain should be examined by an Orthopedics specialist to check for injury, arthritis or posture-related causes." },
+  { keys: ["fever", "জ্বর", "cold", "cough", "কাশি", "diabetes", "ডায়াবেটিস", "thyroid"], department: "General Medicine", urgency: "Medium", reply: "Fever and general symptoms are best started with General Medicine — the doctor will examine you, order tests if needed, and refer you onward if required." },
+];
+
+function localTriage(message: string): Msg {
+  const lower = message.toLowerCase();
+  const rule = triageRules.find((r) => r.keys.some((k) => lower.includes(k))) || {
+    department: "General Medicine", urgency: "Low",
+    reply: "Thank you for describing your symptoms. Based on what you shared, starting with a General Medicine consultation is the safest first step — the doctor can examine you and refer you to a specialist if needed.",
+  };
+  return {
+    from: "ai", text: rule.reply, department: rule.department, urgency: rule.urgency,
+    doctors: demoDoctors.filter((d) => d.department === rule.department).slice(0, 2),
+  };
+}
+
+function AiAssistant() {
+  const params = useSearchParams();
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { from: "ai", text: "আসসালামু আলাইকুম! I am Nova AI, your health triage assistant. Describe your symptoms in Bangla or English — যেমন “বুকে ব্যথা” or “fever for 3 days” — and I will recommend the right department and verified specialists." },
+  ]);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const sentInitial = useRef(false);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [msgs, typing]);
+
+  const send = async (raw: string) => {
+    const message = raw.trim();
+    if (!message || typing) return;
+    setMsgs((m) => [...m, { from: "user", text: message }]);
+    setInput("");
+    setTyping(true);
+    try {
+      const data = await api<{ reply: string; department?: string; urgency?: string; doctors?: Doctor[] }>("/api/ai/triage", {
+        method: "POST", auth: false, body: { message },
+      });
+      setMsgs((m) => [...m, { from: "ai", text: data.reply, department: data.department, urgency: data.urgency, doctors: data.doctors }]);
+    } catch {
+      await new Promise((r) => setTimeout(r, 900));
+      setMsgs((m) => [...m, localTriage(message)]);
+    } finally {
+      setTyping(false);
+    }
+  };
+
+  useEffect(() => {
+    const q = params.get("q");
+    if (q && !sentInitial.current) {
+      sentInitial.current = true;
+      send(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
+  return (
+    <main>
+      <Navbar />
+      <PageHero
+        eyebrow="AI Health Assistant"
+        title={<>Not sure which doctor? <span className="grad-text">Ask Nova AI.</span></>}
+        sub="Symptom triage in Bangla and English — department recommendation, urgency guidance and verified specialists with open slots."
+      />
+      <section className="relative mx-auto max-w-4xl px-4 pb-24 sm:px-6 lg:px-8">
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="card-shadow overflow-hidden rounded-[2.25rem] bg-white ring-1 ring-violet-100">
+          <div className="flex items-center gap-3.5 bg-gradient-to-r from-blue-700 via-violet-700 to-pink-600 px-6 py-5 text-white">
+            <span className="rounded-2xl bg-white/20 p-3 ring-1 ring-white/30"><Sparkles className="h-6 w-6" /></span>
+            <div>
+              <div className="font-display text-lg font-extrabold">Nova AI Assistant</div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-violet-100">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" /> Online · Bangla &amp; English · replies instantly
+              </div>
+            </div>
+            <span className="ml-auto hidden rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-extrabold ring-1 ring-white/25 sm:block">AI Triage</span>
+          </div>
+
+          <div ref={scrollRef} className="max-h-[540px] space-y-4 overflow-y-auto bg-violet-50/60 px-5 py-6 sm:px-7">
+            <AnimatePresence initial={false}>
+              {msgs.map((m, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                  className={`max-w-[88%] sm:max-w-[80%] ${m.from === "user" ? "ml-auto" : ""}`}>
+                  <div className={`rounded-3xl px-5 py-4 text-[15px] leading-relaxed ${m.from === "user"
+                    ? "rounded-br-lg bg-gradient-to-br from-violet-600 to-pink-500 font-semibold text-white shadow-lg"
+                    : "rounded-bl-lg bg-white font-medium text-[#3b2d6b] shadow-sm ring-1 ring-violet-100"}`}>
+                    {m.text}
+                    {(m.department || m.urgency) && (
+                      <div className="mt-3.5 flex flex-wrap gap-2">
+                        {m.department && (
+                          <span className="rounded-full bg-violet-100 px-3.5 py-1.5 text-xs font-extrabold text-violet-800">
+                            Recommended Department: {m.department}
+                          </span>
+                        )}
+                        {m.urgency && (
+                          <span className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${m.urgency.toLowerCase() === "high" ? "bg-rose-100 text-rose-700" : m.urgency.toLowerCase() === "medium" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
+                            <AlertTriangle className="h-3.5 w-3.5" /> Urgency: {m.urgency}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {m.doctors && m.doctors.length > 0 && (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {m.doctors.map((d) => (
+                        <div key={d._id} className="flex items-center gap-3.5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-violet-100">
+                          {d.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={d.image} alt={d.name} className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top" />
+                          ) : (
+                            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 font-extrabold text-white">
+                              {d.name.replace(/^Dr\.\s*/i, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                            </span>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1 truncate text-sm font-extrabold text-[#171233]">
+                              {d.name} {d.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-cyan-600" />}
+                            </div>
+                            <div className="truncate text-xs font-bold text-[#6b5f96]">{d.department} · {d.city}</div>
+                            <div className="mt-0.5 flex items-center gap-2 text-xs font-extrabold">
+                              <span className="flex items-center gap-0.5 text-[#171233]"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{Number(d.rating || 0).toFixed(1)}</span>
+                              <span className="text-violet-700">{taka(d.fee)}</span>
+                            </div>
+                          </div>
+                          <Link href={`/doctors/${d._id}`} className="grad-btn flex shrink-0 items-center gap-1 rounded-full px-4 py-2.5 text-xs font-extrabold text-white">
+                            Book <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            {typing && (
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex max-w-[70%] items-center gap-2 rounded-3xl rounded-bl-lg bg-white px-5 py-4 shadow-sm ring-1 ring-violet-100">
+                <span className="text-sm font-bold text-[#6b5f96]">Nova AI is thinking</span>
+                {[0, 1, 2].map((n) => (
+                  <motion.span key={n} animate={{ y: [0, -5, 0] }} transition={{ duration: 0.7, repeat: Infinity, delay: n * 0.15 }} className="h-2 w-2 rounded-full bg-gradient-to-br from-violet-600 to-pink-500" />
+                ))}
+              </motion.div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2 px-5 pt-4 sm:px-7">
+            {chips.map((c) => (
+              <button key={c} onClick={() => send(c)} disabled={typing}
+                className="rounded-full bg-violet-50 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 transition hover:bg-violet-600 hover:text-white disabled:opacity-50">
+                {c}
+              </button>
+            ))}
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center gap-2.5 p-5 sm:px-7">
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Describe your symptoms… / আপনার সমস্যা লিখুন…"
+              className="flex-1 rounded-full bg-violet-50 px-5 py-4 text-sm font-semibold outline-none ring-1 ring-violet-200 transition placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500" />
+            <button disabled={typing} aria-label="Send message" className="grad-btn shrink-0 rounded-full p-4 text-white disabled:opacity-60">
+              <Send className="h-5 w-5" />
+            </button>
+          </form>
+        </motion.div>
+
+        <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2.5 rounded-3xl bg-white px-5 py-4 text-[13px] font-semibold leading-relaxed text-[#554a7d] ring-1 ring-violet-100">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+          {DISCLAIMER}
+        </p>
+      </section>
+      <Footer />
+    </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="pt-36"><Spinner label="Waking Nova AI…" /></div>}>
+      <AiAssistant />
+    </Suspense>
+  );
+}

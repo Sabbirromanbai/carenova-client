@@ -14,7 +14,7 @@
 | Doctor  | `doctor@carenova.health`  | `Doctor@123`  |
 | Patient | `patient@carenova.health` | `Patient@123` |
 
-The login page also has one-tap **Quick Demo Credentials** buttons for all three roles.
+The login page also has one-tap **Quick Demo Credentials** buttons for the Patient and Doctor roles (admin signs in with the form above).
 
 ## Key features
 
@@ -25,7 +25,8 @@ The login page also has one-tap **Quick Demo Credentials** buttons for all three
 - **Patient dashboard** — overview, my appointments (Pay now, Join online visit, cancel, view prescription), payment history, saved specialists (wishlist)
 - **Doctor (Operator) dashboard** — schedule & slot CRUD with collision errors, patient queue with symptoms/history, status flow Pending → In-Progress → Completed, digital prescriptions, analytics & earnings charts (MongoDB aggregation)
 - **Admin dashboard** — platform analytics, doctor verification (approve/reject/badge/suspend/reactivate), user role & status management, departments CRUD, all bookings, transaction audit
-- **Auth** — JWT with role-based route guards; sessions persist across refresh; password rules validated; Google sign-in ready (needs `GOOGLE_CLIENT_ID` on server)
+- **Auth** — JWT with role-based route guards; sessions persist across refresh; password rules validated; Google sign-in (needs `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the client and the same `GOOGLE_CLIENT_ID` on the server)
+- **Profile photo upload** — register/profile pages upload photos to **ImgBB** through the server (`POST /api/upload/image`, key stays server-side), with live preview, or paste an image URL instead
 - **Design** — "Violet Care" identity (lavender canvas, violet→pink gradients, Sora + Inter), Framer Motion animations, fully responsive, persistent dark/light theme toggle, toast-only notifications (no browser alerts)
 
 ## Tech stack
@@ -44,6 +45,7 @@ npm install
 # 2. Environment
 cp .env.example .env.local
 # .env.local → NEXT_PUBLIC_API_URL=http://localhost:5000
+# optional → NEXT_PUBLIC_GOOGLE_CLIENT_ID=<Google OAuth Web Client ID> (enables Google sign-in)
 
 # 3. Run (start the backend server first, see server repo)
 npm run dev
@@ -61,4 +63,10 @@ npm run start
 
 ## Screenshots
 
-_Screenshots of the homepage, specialist search, AI assistant, payment flow and the three dashboards will be added here after deployment._
+| Home | Find Specialists |
+| --- | --- |
+| ![CareNova home](docs/screenshots/home.png) | ![Find specialists](docs/screenshots/find-specialists.png) |
+
+| Nova AI Assistant | Patient Dashboard |
+| --- | --- |
+| ![Nova AI assistant](docs/screenshots/ai-assistant.png) | ![Patient dashboard](docs/screenshots/patient-dashboard.png) |

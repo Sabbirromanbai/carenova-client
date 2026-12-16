@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sora, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400","600","700","800"] });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('carenova_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
+      </head>
       <body className={`${sora.variable} ${inter.variable} antialiased`}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
         <Toaster richColors position="top-center" />
       </body>
     </html>

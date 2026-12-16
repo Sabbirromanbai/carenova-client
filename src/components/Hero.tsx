@@ -53,8 +53,8 @@ export default function Hero() {
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
               <MonitorSmartphone className="h-5 w-5 shrink-0 text-cyan-600" />
-              <select className="w-full min-w-0 bg-transparent text-[13px] font-semibold outline-none" defaultValue="Online + Visit">
-                <option>Online + Visit</option><option>Online only</option><option>In-person only</option>
+              <select className="w-full min-w-0 bg-transparent appearance-none pr-4 text-[13px] font-semibold outline-none" defaultValue="Online+Visit">
+                <option>Online+Visit</option><option>Online only</option><option>In-person only</option>
               </select>
             </label>
             <button className="grad-btn flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold text-white">

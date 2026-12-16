@@ -42,10 +42,10 @@ export default function Hero() {
           </motion.p>
 
           <motion.form {...fade(0.35)} onSubmit={(e) => { e.preventDefault(); toast.success("Searching verified specialists for you…"); }}
-            className="card-shadow mt-8 grid gap-2 rounded-[1.75rem] bg-white p-2.5 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-center sm:rounded-full">
+            className="card-shadow mt-8 grid gap-2 rounded-[1.75rem] bg-white p-2.5 sm:grid-cols-[1.35fr_.75fr_1.05fr_auto] sm:items-center sm:rounded-full">
             <label className="flex items-center gap-2.5 rounded-full bg-violet-50 px-4 py-3">
               <Stethoscope className="h-5 w-5 shrink-0 text-violet-600" />
-              <input placeholder="Specialty or symptom" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
+              <input placeholder="Specialty" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
               <MapPin className="h-5 w-5 shrink-0 text-pink-500" />
@@ -53,8 +53,8 @@ export default function Hero() {
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
               <MonitorSmartphone className="h-5 w-5 shrink-0 text-cyan-600" />
-              <select className="w-full bg-transparent text-sm font-semibold outline-none" defaultValue="Online + In-person">
-                <option>Online + In-person</option><option>Online only</option><option>In-person only</option>
+              <select className="w-full min-w-0 bg-transparent text-[13px] font-semibold outline-none" defaultValue="Online + Visit">
+                <option>Online + Visit</option><option>Online only</option><option>In-person only</option>
               </select>
             </label>
             <button className="grad-btn flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold text-white">

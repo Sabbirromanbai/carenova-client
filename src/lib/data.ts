@@ -12,8 +12,8 @@ export const doctors = [
   { name: "Dr. Tanvir Hasan", dept: "Neurology", clinic: "Chattogram Medical College", city: "Chattogram", fee: 1200, rating: 4.8, reviews: 286, exp: 11, slot: "Tomorrow, 10:00 AM", photo: img("photo-1612349317150-e413f6a5b16d") },
   { name: "Dr. Nusrat Jahan", dept: "Pediatrics", clinic: "Imperial Hospital", city: "Chattogram", fee: 1000, rating: 5.0, reviews: 529, exp: 9, slot: "Today, 4:00 PM", photo: img("photo-1594824476967-48c8b964273f") },
   { name: "Dr. Ariful Islam", dept: "Orthopedics", clinic: "Square Hospital", city: "Dhaka", fee: 1300, rating: 4.9, reviews: 198, exp: 12, slot: "Tomorrow, 7:15 PM", photo: img("photo-1622253692010-333f2da6031d") },
-  { name: "Dr. Sadia Afrin", dept: "General Medicine", clinic: "United Hospital", city: "Dhaka", fee: 800, rating: 4.8, reviews: 664, exp: 8, slot: "Today, 8:00 PM", photo: img("photo-1638202993928-7267aad84c31") },
-  { name: "Dr. Mahmudul Karim", dept: "Dermatology", clinic: "Sylhet MAG Osmani Medical", city: "Sylhet", fee: 900, rating: 4.7, reviews: 173, exp: 10, slot: "Fri, 11:30 AM", photo: img("photo-1651008376811-b90baee60c1f") },
+  { name: "Dr. Sadia Afrin", dept: "General Medicine", clinic: "United Hospital", city: "Dhaka", fee: 800, rating: 4.8, reviews: 664, exp: 8, slot: "Today, 8:00 PM", photo: img("photo-1582750433449-648ed127bb54") },
+  { name: "Dr. Mahmudul Karim", dept: "Dermatology", clinic: "Sylhet MAG Osmani Medical", city: "Sylhet", fee: 900, rating: 4.7, reviews: 173, exp: 10, slot: "Fri, 11:30 AM", photo: img("photo-1666214280557-f1b5022eb634") },
 ];
 export const testimonials = [
   { name: "Rahima Khatun", place: "Chattogram", text: "My father's cardiology appointment was booked in two minutes. The doctor saw his reports online and the prescription came the same evening. No hospital queue, no hassle.", stars: 5 },

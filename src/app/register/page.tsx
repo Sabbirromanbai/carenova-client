@@ -79,12 +79,20 @@ export default function RegisterPage() {
           { value: "patient" as const, icon: UserRound, title: "Patient", sub: "Book specialists & track care", tint: "from-blue-600 to-cyan-500" },
           { value: "operator" as const, icon: Stethoscope, title: "Doctor / Specialist", sub: "Publish slots, earn & consult", tint: "from-violet-600 to-pink-500" },
         ].map((r) => (
-          <button key={r.value} type="button" onClick={() => setRole(r.value)}
-            className={`rounded-3xl p-4 text-left ring-2 transition ${role === r.value ? "bg-violet-50 ring-violet-600" : "bg-white ring-violet-100 hover:ring-violet-300"}`}>
-            <span className={`inline-flex rounded-2xl bg-gradient-to-br ${r.tint} p-2.5 text-white`}><r.icon className="h-5 w-5" /></span>
+          <motion.button key={r.value} type="button" onClick={() => setRole(r.value)} whileTap={{ scale: 0.97 }}
+            animate={{ scale: role === r.value ? 1.02 : 1 }}
+            transition={{ type: "spring", stiffness: 380, damping: 24 }}
+            className={`group relative rounded-3xl p-4 text-left ring-2 transition-shadow ${role === r.value ? "bg-violet-50 shadow-[0_18px_36px_-18px_rgba(109,40,217,.65)] ring-violet-600" : "bg-white ring-violet-100 hover:ring-violet-300"}`}>
+            {role === r.value && (
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 16 }}
+                className="absolute right-3.5 top-3.5 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-pink-500 text-white shadow-md">
+                <Check className="h-3.5 w-3.5" />
+              </motion.span>
+            )}
+            <span className={`icon-pop inline-flex rounded-2xl bg-gradient-to-br ${r.tint} p-2.5 text-white shadow-md`}><r.icon className="h-5 w-5" /></span>
             <span className="font-display mt-2.5 block font-extrabold text-[#171233]">{r.title}</span>
             <span className="block text-xs font-semibold text-[#6b5f96]">{r.sub}</span>
-          </button>
+          </motion.button>
         ))}
       </div>
 
@@ -119,7 +127,7 @@ export default function RegisterPage() {
           </div>
           <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
             {rules.map((r) => (
-              <li key={r.label} className={`flex items-center gap-1.5 text-xs font-bold ${form.password ? (r.ok ? "text-emerald-600" : "text-rose-500") : "text-[#8a7fb5]"}`}>
+              <li key={r.label} className={`flex items-center gap-1.5 text-xs font-bold transition-colors duration-300 ${form.password ? (r.ok ? "text-emerald-600" : "text-rose-500") : "text-[#8a7fb5]"}`}>
                 {r.ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} {r.label}
               </li>
             ))}
@@ -173,7 +181,8 @@ export default function RegisterPage() {
           </motion.div>
         )}
 
-        <button disabled={busy} className="grad-btn w-full rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
+        <button disabled={busy} className="grad-btn flex w-full items-center justify-center gap-2.5 rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
+          {busy && <span className="btn-spinner" aria-hidden />}
           {busy ? "Creating your account…" : role === "operator" ? "Register as Doctor" : "Create free account"}
         </button>
       </form>

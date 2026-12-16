@@ -97,18 +97,19 @@ export default function ImageUpload({
         onChange={onFile}
         aria-label="Choose a profile photo to upload"
       />
-      <div className="flex items-center gap-3.5 rounded-2xl bg-violet-50/80 p-3 ring-1 ring-violet-200">
+      <div className="group flex items-center gap-3.5 rounded-2xl bg-violet-50/80 p-3 ring-1 ring-violet-200 transition hover:ring-violet-400">
         <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 text-white ring-1 ring-violet-200">
           {preview && !imgError ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
+              key={preview}
               src={preview}
               alt="Profile photo preview"
-              className="h-full w-full object-cover"
+              className="fade-up h-full w-full object-cover"
               onError={() => setImgError(true)}
             />
           ) : (
-            <ImagePlus className="h-7 w-7" />
+            <ImagePlus className="float-slow h-7 w-7" />
           )}
           {uploading && (
             <span className="absolute inset-0 flex items-center justify-center bg-[#171233]/55" role="status" aria-label="Uploading photo">
@@ -141,7 +142,7 @@ export default function ImageUpload({
               <button
                 type="button"
                 onClick={remove}
-                className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-50"
+                className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-rose-600 ring-1 ring-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-50"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Remove
               </button>

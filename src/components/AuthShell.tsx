@@ -18,7 +18,7 @@ export default function AuthShell({ title, sub, children, wide }: { title: strin
           <motion.div initial={{ opacity: 0, x: -34 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="hidden lg:block">
             <BrandLogo size="lg" />
             <h2 className="font-display mt-7 text-5xl font-extrabold leading-[1.08] tracking-tight text-[#171233]">
-              Smart Care.<br /><span className="grad-text">Better Health.</span>
+              Smart Care.<br /><span className="grad-text grad-text-anim">Better Health.</span>
             </h2>
             <p className="mt-4 max-w-md text-[16px] leading-relaxed text-[#554a7d]">
               One account for patients and specialists — real-time slots, AI triage, secure payments and digital prescriptions across Bangladesh.
@@ -29,11 +29,11 @@ export default function AuthShell({ title, sub, children, wide }: { title: strin
                 { icon: CalendarClock, text: "Real-time slots — no double booking" },
                 { icon: ShieldCheck, text: "SSLCommerz secure payment & receipts" },
                 { icon: Sparkles, text: "Nova AI triage in Bangla & English" },
-              ].map((i) => (
-                <li key={i.text} className="flex items-center gap-3.5 font-bold text-[#3b2d6b]">
-                  <span className="rounded-2xl bg-white p-2.5 text-violet-700 shadow-sm ring-1 ring-violet-200"><i.icon className="h-5 w-5" /></span>
+              ].map((i, idx) => (
+                <motion.li key={i.text} initial={{ opacity: 0, x: -22 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, delay: 0.35 + idx * 0.11, ease: [0.22, 1, 0.36, 1] }} className="group flex items-center gap-3.5 font-bold text-[#3b2d6b]">
+                  <span className="icon-pop rounded-2xl bg-white p-2.5 text-violet-700 shadow-sm ring-1 ring-violet-200"><i.icon className="h-5 w-5" /></span>
                   {i.text}
-                </li>
+                </motion.li>
               ))}
             </ul>
             <p className="mt-9 text-sm font-semibold text-[#6b5f96]">
@@ -44,7 +44,7 @@ export default function AuthShell({ title, sub, children, wide }: { title: strin
           <motion.div initial={{ opacity: 0, y: 34 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="card-shadow rounded-[2.25rem] bg-white p-6 ring-1 ring-violet-100 sm:p-9">
             <div className="text-center lg:text-left">
-              <Image src="/logo-icon.png" alt="CareNova icon" width={64} height={56} className="mx-auto h-14 w-auto lg:mx-0" />
+              <Image src="/logo-icon.png" alt="CareNova icon" width={64} height={56} className="logo-float mx-auto h-14 w-auto drop-shadow-[0_10px_20px_rgba(124,58,237,0.4)] lg:mx-0" />
               <h1 className="font-display mt-4 text-3xl font-extrabold tracking-tight text-[#171233]">{title}</h1>
               <p className="mt-1.5 text-sm font-medium text-[#554a7d]">{sub}</p>
             </div>

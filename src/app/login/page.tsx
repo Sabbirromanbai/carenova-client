@@ -60,7 +60,8 @@ function LoginForm() {
             </button>
           </div>
         </div>
-        <button disabled={busy !== null} className="grad-btn w-full rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
+        <button disabled={busy !== null} className="grad-btn flex w-full items-center justify-center gap-2.5 rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
+          {busy === "form" && <span className="btn-spinner" aria-hidden />}
           {busy === "form" ? "Signing you in…" : "Sign in to CareNova"}
         </button>
       </form>
@@ -74,9 +75,9 @@ function LoginForm() {
         <div className="mt-3 grid grid-cols-2 gap-2">
           {demo.map((d) => (
             <button key={d.label} disabled={busy !== null} onClick={() => { setEmail(d.email); setPassword(d.password); doLogin(d.email, d.password, d.label); }}
-              className="group rounded-2xl bg-white px-2 py-3 text-center ring-1 ring-violet-200 transition hover:-translate-y-0.5 hover:ring-violet-500 disabled:opacity-60">
-              <span className={`mx-auto inline-flex rounded-xl bg-gradient-to-br ${d.tint} p-2 text-white`}><d.icon className="h-4.5 w-4.5" /></span>
-              <span className="mt-1.5 block text-[13px] font-extrabold text-[#171233]">{busy === d.label ? "…" : d.label}</span>
+              className="card-lift group rounded-2xl bg-white px-2 py-3 text-center ring-1 ring-violet-200 hover:ring-violet-500 disabled:opacity-60">
+              <span className={`icon-pop mx-auto inline-flex rounded-xl bg-gradient-to-br ${d.tint} p-2 text-white shadow-md`}><d.icon className="h-4.5 w-4.5" /></span>
+              <span className="mt-1.5 flex items-center justify-center gap-1.5 text-[13px] font-extrabold text-[#171233]">{busy === d.label ? <><span className="btn-spinner !border-violet-300 !border-t-violet-700" aria-hidden /> Signing in…</> : d.label}</span>
               <span className="block truncate text-[10.5px] font-semibold text-[#6b5f96]">{d.email}</span>
             </button>
           ))}

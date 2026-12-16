@@ -131,12 +131,12 @@ function AiAssistant() {
       <section className="relative mx-auto max-w-4xl px-4 pb-24 sm:px-6 lg:px-8">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="card-shadow overflow-hidden rounded-[2.25rem] bg-white ring-1 ring-violet-100">
-          <div className="flex items-center gap-3.5 bg-gradient-to-r from-blue-700 via-violet-700 to-pink-600 px-6 py-5 text-white">
-            <span className="rounded-2xl bg-white/20 p-3 ring-1 ring-white/30"><Sparkles className="h-6 w-6" /></span>
+          <div className="grad-anim flex items-center gap-3.5 px-6 py-5 text-white">
+            <span className="float-slow rounded-2xl bg-white/20 p-3 ring-1 ring-white/30"><Sparkles className="h-6 w-6" /></span>
             <div>
               <div className="font-display text-lg font-extrabold">Nova AI Assistant</div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-violet-100">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" /> Online · Bangla &amp; English · replies instantly
+                <span className="heartbeat-dot h-2 w-2 rounded-full bg-emerald-300" /> Online · Bangla &amp; English · replies instantly
               </div>
             </div>
             <span className="ml-auto hidden rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-extrabold ring-1 ring-white/25 sm:block">AI Triage</span>
@@ -145,7 +145,7 @@ function AiAssistant() {
           <div ref={scrollRef} className="max-h-[540px] space-y-4 overflow-y-auto bg-violet-50/60 px-5 py-6 sm:px-7">
             <AnimatePresence initial={false}>
               {msgs.map((m, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                <motion.div key={i} initial={{ opacity: 0, y: 18, x: m.from === "user" ? 26 : -26, scale: 0.97 }} animate={{ opacity: 1, y: 0, x: 0, scale: 1 }} transition={{ type: "spring", stiffness: 320, damping: 26 }}
                   className={`max-w-[88%] sm:max-w-[80%] ${m.from === "user" ? "ml-auto" : ""}`}>
                   <div className={`rounded-3xl px-5 py-4 text-[15px] leading-relaxed ${m.from === "user"
                     ? "rounded-br-lg bg-gradient-to-br from-violet-600 to-pink-500 font-semibold text-white shadow-lg"
@@ -167,9 +167,9 @@ function AiAssistant() {
                     )}
                   </div>
                   {m.doctors && m.doctors.length > 0 && (
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="list-stagger mt-3 grid gap-3 sm:grid-cols-2">
                       {m.doctors.map((d) => (
-                        <div key={d._id} className="flex items-center gap-3.5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-violet-100">
+                        <div key={d._id} className="card-lift flex items-center gap-3.5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-violet-100">
                           {doctorPhoto(d.name, d.image) ? (
                             <Image src={doctorPhoto(d.name, d.image)!} alt={d.name} width={56} height={56} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top" />
                           ) : (
@@ -208,18 +208,18 @@ function AiAssistant() {
           </div>
 
           <div className="flex flex-wrap gap-2 px-5 pt-4 sm:px-7">
-            {chips.map((c) => (
-              <button key={c} onClick={() => send(c)} disabled={typing}
-                className="rounded-full bg-violet-50 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 transition hover:bg-violet-600 hover:text-white disabled:opacity-50">
+            {chips.map((c, ci) => (
+              <button key={c} onClick={() => send(c)} disabled={typing} style={{ animationDelay: `${ci * 70}ms` }}
+                className="chip-anim fade-up rounded-full bg-violet-50 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 hover:bg-violet-600 hover:text-white disabled:opacity-50">
                 {c}
               </button>
             ))}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center gap-2.5 p-5 sm:px-7">
             <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Describe your symptoms… / আপনার সমস্যা লিখুন…"
-              className="flex-1 rounded-full bg-violet-50 px-5 py-4 text-sm font-semibold outline-none ring-1 ring-violet-200 transition placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500" />
-            <button disabled={typing} aria-label="Send message" className="grad-btn shrink-0 rounded-full p-4 text-white disabled:opacity-60">
-              <Send className="h-5 w-5" />
+              className="field flex-1 rounded-full bg-violet-50 px-5 py-4 text-sm font-semibold outline-none ring-1 ring-violet-200 placeholder:text-[#9a8cc4] focus:bg-white focus:ring-2 focus:ring-violet-500" />
+            <button disabled={typing} aria-label="Send message" className="grad-btn group shrink-0 rounded-full p-4 text-white disabled:opacity-60">
+              <Send className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </form>
         </motion.div>

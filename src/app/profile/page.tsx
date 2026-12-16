@@ -96,7 +96,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button disabled={busy} className="grad-btn flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold text-white disabled:opacity-60">
-                  <Save className="h-4.5 w-4.5" /> {busy ? "Saving…" : "Save changes"}
+                  {busy ? <span className="btn-spinner" aria-hidden /> : <Save className="h-4.5 w-4.5" />} {busy ? "Saving…" : "Save changes"}
                 </button>
                 <p className="text-xs font-semibold text-[#6b5f96]">Email and role are managed by CareNova admin for your security.</p>
               </div>

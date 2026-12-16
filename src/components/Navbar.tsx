@@ -11,6 +11,7 @@ import { dashboardPath, roleLabel } from "@/lib/types";
 import { Avatar } from "./ui";
 import ThemeToggle from "./ThemeToggle";
 import BrandLogo from "./BrandLogo";
+import { INTRO_OFFSET, introWillPlay } from "@/lib/intro";
 
 const links = [
   { label: "Home", href: "/" },
@@ -55,7 +56,7 @@ export default function Navbar() {
       : { label: "My Appointments", href: "/dashboard/patient/my-appointments" };
 
   return (
-    <motion.header initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    <motion.header initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, delay: introWillPlay() ? INTRO_OFFSET : 0, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-[0_10px_40px_-18px_rgba(46,16,101,.45)]" : "bg-transparent"}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center" aria-label="CareNova home">

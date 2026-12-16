@@ -205,3 +205,6 @@ html.dark .skeleton-shine { background: linear-gradient(100deg, rgba(76,29,149,.
   .check-circle, .check-mark { stroke-dashoffset: 0 !important; animation: none !important; }
   .stagger-rows > tr, .list-stagger > *, .fade-up, .slot-active { animation-delay: 0s !important; }
 }
+
+/* intro splash: hidden pre-paint on repeat visits / reduced motion */
+html.intro-skip .intro-splash { display: none !important; }

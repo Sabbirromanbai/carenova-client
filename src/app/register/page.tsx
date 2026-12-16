@@ -195,7 +195,7 @@ export default function RegisterPage() {
       <div className="mt-4">
         <GoogleSignInButton />
       </div>
-      <p className="mt-2.5 text-center text-xs font-semibold text-[#6b5f96]">Google sign-up creates a patient account instantly.</p>
+      <p className="mt-2.5 text-center text-xs font-semibold text-[#6b5f96]">New with Google? You will choose Patient or Doctor right after signing in.</p>
       <p className="mt-5 text-center text-sm font-semibold text-[#554a7d]">
         Already have an account? <Link href="/login" className="font-extrabold text-violet-700 hover:text-pink-600">Sign in</Link>
       </p>

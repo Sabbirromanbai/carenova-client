@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { dashboardPath, roleLabel } from "@/lib/types";
 import { Avatar } from "./ui";
 import ThemeToggle from "./ThemeToggle";
+import BrandLogo from "./BrandLogo";
 
 const links = [
   { label: "Home", href: "/" },
@@ -58,7 +59,7 @@ export default function Navbar() {
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-[0_10px_40px_-18px_rgba(46,16,101,.45)]" : "bg-transparent"}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center" aria-label="CareNova home">
-          <Image src="/logo.png" alt="CareNova — Smart Care. Better Health." width={190} height={62} priority className="h-12 w-auto sm:h-14" />
+          <BrandLogo priority />
         </Link>
         <div className="hidden items-center gap-0.5 xl:flex">
           {links.map((l) => {

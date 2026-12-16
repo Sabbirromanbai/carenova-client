@@ -81,7 +81,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-3 px-5 pb-2 pt-6">
-        <Image src="/logo-icon.png" alt="CareNova" width={48} height={42} className="h-11 w-auto rounded-xl bg-white/95 p-1" />
+        <Image src="/logo-icon.png" alt="CareNova" width={48} height={42} className="h-11 w-auto" />
         <span>
           <span className="font-display block text-xl font-extrabold leading-none text-white">Care<span className="grad-text">Nova</span></span>
           <span className="mt-1 block text-[11px] font-bold tracking-wide text-violet-300">Smart Care. Better Health.</span>

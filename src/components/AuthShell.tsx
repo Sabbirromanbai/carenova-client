@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { BadgeCheck, CalendarClock, ShieldCheck, Sparkles } from "lucide-react";
 import Navbar from "./Navbar";
+import BrandLogo from "./BrandLogo";
 
 export default function AuthShell({ title, sub, children, wide }: { title: string; sub: string; children: React.ReactNode; wide?: boolean }) {
   return (
@@ -15,7 +16,7 @@ export default function AuthShell({ title, sub, children, wide }: { title: strin
         <div className="ghost-word font-display pointer-events-none absolute right-0 top-24 hidden text-[9rem] font-extrabold leading-none xl:block">Nova</div>
         <div className={`relative mx-auto grid items-center gap-12 px-4 sm:px-6 lg:px-8 ${wide ? "max-w-6xl lg:grid-cols-[.85fr_1.15fr]" : "max-w-5xl lg:grid-cols-2"}`}>
           <motion.div initial={{ opacity: 0, x: -34 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="hidden lg:block">
-            <Image src="/logo.png" alt="CareNova" width={240} height={78} className="h-16 w-auto" />
+            <BrandLogo size="lg" />
             <h2 className="font-display mt-7 text-5xl font-extrabold leading-[1.08] tracking-tight text-[#171233]">
               Smart Care.<br /><span className="grad-text">Better Health.</span>
             </h2>

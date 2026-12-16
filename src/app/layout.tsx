@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${sora.variable} ${inter.variable} antialiased`}>
         <AuthProvider>{children}</AuthProvider>
-        <Toaster richColors position="top-center" />
+        <Toaster position="top-center" closeButton expand visibleToasts={4} toastOptions={{ duration: 4200 }} />
       </body>
     </html>
   );

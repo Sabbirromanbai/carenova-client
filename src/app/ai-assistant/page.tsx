@@ -16,31 +16,65 @@ interface Msg {
   from: "user" | "ai";
   text: string;
   department?: string;
+  departmentLabel?: string;
   urgency?: string;
   doctors?: Doctor[];
+  lang?: "en" | "bn";
 }
 
 const chips = ["বুকে ব্যথা হচ্ছে", "Migraine since morning", "Fever for 3 days", "Skin rash and itching", "বাচ্চার জ্বর", "Back pain for a week"];
 const DISCLAIMER = "Nova AI provides triage guidance only and does not replace professional medical advice, diagnosis or treatment. In an emergency, call 999 immediately.";
 
-const triageRules: { keys: string[]; department: string; urgency: string; reply: string }[] = [
-  { keys: ["chest", "বুকে", "heart", "হার্ট", "breath", "শ্বাস"], department: "Cardiology", urgency: "High", reply: "Chest discomfort can be serious, especially with breathlessness or pain spreading to the arm or jaw. Please see a Cardiology specialist today — and if the pain is severe right now, call 999 immediately." },
-  { keys: ["migraine", "headache", "মাথা", "মাথাব্যথা", "dizzy", "মাথা ঘোরা"], department: "Neurology", urgency: "Medium", reply: "Headache with nausea or dizziness often needs a neurology review to rule out migraine patterns or nerve issues. A Neurology specialist can examine you and plan treatment." },
-  { keys: ["baby", "child", "বাচ্চা", "শিশু", "বাবু"], department: "Pediatrics", urgency: "Medium", reply: "For your child's symptoms, a Pediatrics specialist is the safest choice — they check growth, fever patterns and vaccination status together." },
-  { keys: ["skin", "rash", "চুলকানি", "ত্বক", "allergy", "এলার্জি", "acne"], department: "Dermatology", urgency: "Low", reply: "Skin rash and itching are best assessed by a Dermatology specialist, who can identify allergy, infection or eczema and prescribe the right treatment." },
-  { keys: ["back", "bone", "joint", "knee", "হাঁটু", "কোমর", "ব্যথা পায়ে", "fracture"], department: "Orthopedics", urgency: "Medium", reply: "Persistent bone, joint or back pain should be examined by an Orthopedics specialist to check for injury, arthritis or posture-related causes." },
-  { keys: ["fever", "জ্বর", "cold", "cough", "কাশি", "diabetes", "ডায়াবেটিস", "thyroid"], department: "General Medicine", urgency: "Medium", reply: "Fever and general symptoms are best started with General Medicine — the doctor will examine you, order tests if needed, and refer you onward if required." },
+/** Bangla script or Banglish => answer in Bangla; otherwise English. */
+function detectLang(raw: string): "en" | "bn" {
+  if (/[\u0980-\u09FF]/.test(raw)) return "bn";
+  const m = ` ${raw.toLowerCase()} `;
+  const banglish = ["amar", "amr", "betha", "byatha", "jor", "matha", "buke", "shash", "baccha", "kashi", "sordi", "pete", "hatu", "komor", "chulkani", "hocche", "hoche", "ache", "bomi", "durbol", "chokh", "gola", "paye"];
+  return banglish.some((w) => m.includes(w)) ? "bn" : "en";
+}
+
+const DEPT_BN: Record<string, string> = {
+  Cardiology: "কার্ডিওলজি (হৃদরোগ)", Neurology: "নিউরোলজি (স্নায়ু ও মস্তিষ্ক)",
+  Pediatrics: "পেডিয়াট্রিক্স (শিশু বিভাগ)", Dermatology: "ডার্মাটোলজি (ত্বক বিভাগ)",
+  Orthopedics: "অর্থোপেডিক্স (হাড় ও জয়েন্ট)", "General Medicine": "জেনারেল মেডিসিন (সাধারণ চিকিৎসা)",
+};
+const DISCLAIMER_BN = "Nova AI শুধু প্রাথমিক ধারণা দেয় — এটি পেশাদার চিকিৎসকের পরামর্শ, রোগ নির্ণয় বা চিকিৎসার বিকল্প নয়। জরুরি অবস্থায় এখনই ৯৯৯ নম্বরে কল করুন।";
+
+const triageRules: { keys: string[]; department: string; urgency: string; en: string; bn: string }[] = [
+  { keys: ["chest", "buke betha", "বুকে", "heart", "হার্ট", "breath", "শ্বাস"], department: "Cardiology", urgency: "High",
+    en: "Chest discomfort can be serious, especially with breathlessness or pain spreading to the arm or jaw. Please see a Cardiology specialist today — and if the pain is severe right now, call 999 immediately.",
+    bn: "বুকে অস্বস্তি গুরুতর হতে পারে, বিশেষ করে শ্বাসকষ্ট হলে বা ব্যথা হাত ও চোয়ালে ছড়িয়ে গেলে। অনুগ্রহ করে আজই কার্ডিওলজি বিশেষজ্ঞ দেখান — আর ব্যথা এখন তীব্র হলে এখনই ৯৯৯ নম্বরে কল করুন।" },
+  { keys: ["migraine", "headache", "matha betha", "মাথা", "dizzy", "মাথা ঘোরা"], department: "Neurology", urgency: "Medium",
+    en: "Headache with nausea or dizziness often needs a neurology review to rule out migraine patterns or nerve issues. A Neurology specialist can examine you and plan treatment.",
+    bn: "বমি ভাব বা মাথা ঘোরাসহ মাথা ব্যথায় প্রায়ই নিউরোলজি পরীক্ষা দরকার, মাইগ্রেন বা স্নায়ুর সমস্যা আছে কিনা বুঝতে। নিউরোলজি বিশেষজ্ঞ আপনাকে পরীক্ষা করে চিকিৎসার পরিকল্পনা করে দিতে পারবেন।" },
+  { keys: ["baby", "child", "baccha", "বাচ্চা", "শিশু", "বাবু"], department: "Pediatrics", urgency: "Medium",
+    en: "For your child's symptoms, a Pediatrics specialist is the safest choice — they check growth, fever patterns and vaccination status together.",
+    bn: "আপনার শিশুর লক্ষণের জন্য পেডিয়াট্রিক্স বিশেষজ্ঞই সবচেয়ে নিরাপদ — তিনি শিশুর বৃদ্ধি, জ্বরের ধরন ও টিকার অবস্থা একসাথে দেখেন।" },
+  { keys: ["skin", "rash", "chulkani", "চুলকানি", "ত্বক", "allergy", "এলার্জি", "acne"], department: "Dermatology", urgency: "Low",
+    en: "Skin rash and itching are best assessed by a Dermatology specialist, who can identify allergy, infection or eczema and prescribe the right treatment.",
+    bn: "ত্বকের র্যাশ ও চুলকানি ডার্মাটোলজি বিশেষজ্ঞের কাছে দেখানোই ভালো — তিনি অ্যালার্জি, সংক্রমণ বা একজিমা শনাক্ত করে সঠিক চিকিৎসা দিতে পারবেন।" },
+  { keys: ["back", "bone", "joint", "knee", "hatu", "komor", "হাঁটু", "কোমর", "fracture"], department: "Orthopedics", urgency: "Medium",
+    en: "Persistent bone, joint or back pain should be examined by an Orthopedics specialist to check for injury, arthritis or posture-related causes.",
+    bn: "হাড়, জয়েন্ট বা কোমরের দীর্ঘদিনের ব্যথা অর্থোপেডিক্স বিশেষজ্ঞকে দেখানো উচিত — আঘাত, বাত বা বসার ভঙ্গিজনিত কারণ আছে কিনা তিনি পরীক্ষা করে বলতে পারবেন।" },
+  { keys: ["fever", "jor", "জ্বর", "cold", "cough", "kashi", "কাশি", "diabetes", "ডায়াবেটিস", "thyroid"], department: "General Medicine", urgency: "Medium",
+    en: "Fever and general symptoms are best started with General Medicine — the doctor will examine you, order tests if needed, and refer you onward if required.",
+    bn: "জ্বর ও সাধারণ লক্ষণে জেনারেল মেডিসিন দিয়েই শুরু করা ভালো — চিকিৎসক পরীক্ষা করবেন, প্রয়োজনে টেস্ট দেবেন এবং দরকার হলে বিশেষজ্ঞের কাছে পাঠাবেন।" },
 ];
 
 function localTriage(message: string): Msg {
+  const lang = detectLang(message);
   const lower = message.toLowerCase();
-  const rule = triageRules.find((r) => r.keys.some((k) => lower.includes(k))) || {
-    department: "General Medicine", urgency: "Low",
-    reply: "Thank you for describing your symptoms. Based on what you shared, starting with a General Medicine consultation is the safest first step — the doctor can examine you and refer you to a specialist if needed.",
-  };
+  const rule = triageRules.find((r) => r.keys.some((k) => lower.includes(k)));
+  const department = rule?.department || "General Medicine";
+  const text = rule
+    ? (lang === "bn" ? rule.bn : rule.en)
+    : lang === "bn"
+      ? "ধন্যবাদ আপনার লক্ষণগুলো জানানোর জন্য। আপনার বর্ণনা অনুযায়ী জেনারেল মেডিসিনে দেখানোই সবচেয়ে নিরাপদ প্রথম ধাপ — চিকিৎসক পরীক্ষা করে প্রয়োজনে বিশেষজ্ঞের কাছে পাঠাবেন।"
+      : "Thank you for describing your symptoms. Based on what you shared, starting with a General Medicine consultation is the safest first step — the doctor can examine you and refer you to a specialist if needed.";
   return {
-    from: "ai", text: rule.reply, department: rule.department, urgency: rule.urgency,
-    doctors: demoDoctors.filter((d) => d.department === rule.department).slice(0, 2),
+    from: "ai", text, department, departmentLabel: lang === "bn" ? DEPT_BN[department] : department,
+    urgency: rule?.urgency || "Low", lang,
+    doctors: demoDoctors.filter((d) => d.department === department).slice(0, 2),
   };
 }
 
@@ -65,10 +99,10 @@ function AiAssistant() {
     setInput("");
     setTyping(true);
     try {
-      const data = await api<{ reply: string; department?: string; urgency?: string; doctors?: Doctor[] }>("/api/ai/triage", {
+      const data = await api<{ reply: string; department?: string; departmentLabel?: string; urgency?: string; doctors?: Doctor[]; lang?: "en" | "bn" }>("/api/ai/triage", {
         method: "POST", auth: false, body: { message },
       });
-      setMsgs((m) => [...m, { from: "ai", text: data.reply, department: data.department, urgency: data.urgency, doctors: data.doctors }]);
+      setMsgs((m) => [...m, { from: "ai", text: data.reply, department: data.department, departmentLabel: data.departmentLabel, urgency: data.urgency, doctors: data.doctors, lang: data.lang || detectLang(message) }]);
     } catch {
       await new Promise((r) => setTimeout(r, 900));
       setMsgs((m) => [...m, localTriage(message)]);
@@ -121,12 +155,12 @@ function AiAssistant() {
                       <div className="mt-3.5 flex flex-wrap gap-2">
                         {m.department && (
                           <span className="rounded-full bg-violet-100 px-3.5 py-1.5 text-xs font-extrabold text-violet-800">
-                            Recommended Department: {m.department}
+                            {m.lang === "bn" ? "সুপারিশকৃত বিভাগ" : "Recommended Department"}: {m.departmentLabel || m.department}
                           </span>
                         )}
                         {m.urgency && (
                           <span className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${["high", "emergency", "urgent"].includes(m.urgency.toLowerCase()) ? "bg-rose-100 text-rose-700" : m.urgency.toLowerCase() === "medium" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
-                            <AlertTriangle className="h-3.5 w-3.5" /> Urgency: {m.urgency}
+                            <AlertTriangle className="h-3.5 w-3.5" /> {m.lang === "bn" ? "জরুরিতা" : "Urgency"}: {m.urgency}
                           </span>
                         )}
                       </div>
@@ -192,7 +226,7 @@ function AiAssistant() {
 
         <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2.5 rounded-3xl bg-white px-5 py-4 text-[13px] font-semibold leading-relaxed text-[#554a7d] ring-1 ring-violet-100">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
-          {DISCLAIMER}
+          <span>{DISCLAIMER}<span className="mt-1 block">{DISCLAIMER_BN}</span></span>
         </p>
       </section>
       <Footer />

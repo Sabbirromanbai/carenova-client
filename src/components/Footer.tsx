@@ -37,7 +37,7 @@ export default function Footer() {
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:px-8">
           <div>
             <div className="flex items-center gap-3">
-              <Image src="/logo-icon.png" alt="CareNova icon" width={56} height={49} className="h-12 w-auto rounded-xl bg-white/95 p-1" />
+              <Image src="/logo-icon.png" alt="CareNova icon" width={56} height={49} className="h-12 w-auto" />
               <div>
                 <div className="font-display text-2xl font-extrabold text-white">Care<span className="grad-text">Nova</span></div>
                 <div className="text-xs font-bold tracking-wide text-violet-300">Smart Care. Better Health.</div>

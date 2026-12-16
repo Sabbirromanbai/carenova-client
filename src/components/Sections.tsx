@@ -174,7 +174,7 @@ export function AiAssistant() {
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<{ from: "user" | "ai"; text: string }[]>([
     { from: "user", text: "আমার মাথা ব্যথা আর বমি বমি ভাব হচ্ছে সকাল থেকে" },
-    { from: "ai", text: "I understand — headache with nausea since morning can have several causes. Based on your symptoms, I recommend seeing a Neurology specialist today. Dr. Tanvir Hasan has a slot tomorrow at 10:00 AM." },
+    { from: "ai", text: "বুঝতে পারছি — সকাল থেকে মাথা ব্যথা ও বমি ভাবের কয়েকটি কারণ থাকতে পারে। আপনার লক্ষণ অনুযায়ী আজই নিউরোলজি বিশেষজ্ঞ দেখানোর পরামর্শ দিচ্ছি। ডা. তানভীর হাসানের আগামীকাল সকাল ১০টায় স্লট আছে।" },
   ]);
   const router = useRouter();
   const send = () => {
@@ -215,7 +215,7 @@ export function AiAssistant() {
                 <motion.div key={i} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
                   className={`max-w-[86%] rounded-3xl px-4.5 py-3.5 text-[14.5px] leading-relaxed ${m.from === "user" ? "ml-auto rounded-br-lg bg-gradient-to-br from-violet-600 to-pink-500 font-semibold text-white" : "rounded-bl-lg bg-white font-medium text-[#3b2d6b] shadow-sm ring-1 ring-violet-100"}`}>
                   {m.text}
-                  {i === 1 && <span className="mt-2.5 inline-block rounded-full bg-violet-100 px-3 py-1 text-xs font-extrabold text-violet-800">Recommended Department: Neurology</span>}
+                  {i === 1 && <span className="mt-2.5 inline-block rounded-full bg-violet-100 px-3 py-1 text-xs font-extrabold text-violet-800">সুপারিশকৃত বিভাগ: নিউরোলজি</span>}
                 </motion.div>
               ))}
             </div>

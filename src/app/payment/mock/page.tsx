@@ -1,4 +1,5 @@
 "use client";
+import BrandLogo from "@/components/BrandLogo";
 import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -54,7 +55,7 @@ function MockCheckout() {
       <div className="relative mx-auto max-w-lg px-4 sm:px-6">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
           <div className="text-center">
-            <Image src="/logo.png" alt="CareNova" width={200} height={65} className="mx-auto h-14 w-auto" />
+            <div className="flex justify-center"><BrandLogo size="lg" /></div>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-700 ring-1 ring-amber-200">
               <Landmark className="h-3.5 w-3.5" /> SSLCommerz Sandbox · Test Mode
             </span>

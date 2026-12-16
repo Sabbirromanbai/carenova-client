@@ -32,6 +32,9 @@ export default function ProfilePage() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return toast.warning("Your name cannot be empty.");
+    if (form.phone.trim() && !/^(\+?880|0)1[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g, ""))) {
+      return toast.warning("Enter a valid mobile number (01XXXXXXXXX).");
+    }
     setBusy(true);
     try {
       const data = await api<{ user: User }>("/api/auth/profile", {

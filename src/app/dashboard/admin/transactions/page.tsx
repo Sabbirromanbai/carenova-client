@@ -14,13 +14,15 @@ export default function AdminTransactions() {
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
-    api("/api/admin/transactions")
+    api("/api/admin/transactions?limit=100")
       .then((d) => setItems(listFrom<Payment>(d, "transactions").length ? listFrom<Payment>(d, "transactions") : listFrom<Payment>(d, "payments")))
       .catch((e) => toast.error(errMsg(e, "Could not load transactions.")))
       .finally(() => setLoading(false));
   }, []);
 
-  const statusOf = (p: Payment) => p.status || p.paymentStatus || "Paid";
+  // Server transaction status is Pending/Paid/Failed/Cancelled;
+  // a Pending checkout is shown to admins as "Unpaid".
+  const statusOf = (p: Payment) => { const s = p.status || p.paymentStatus || "Paid"; return s === "Pending" ? "Unpaid" : s; };
   const filtered = useMemo(() => items.filter((p) =>
     (!filter || statusOf(p) === filter) &&
     (!search || `${p.transactionId} ${p.doctorName || ""} ${p.bookingRef || ""}`.toLowerCase().includes(search.toLowerCase()))

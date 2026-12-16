@@ -14,11 +14,14 @@ export default function AdminBookings() {
   const [status, setStatus] = useState("");
 
   useEffect(() => {
-    api("/api/admin/bookings")
+    setLoading(true);
+    const q = new URLSearchParams({ limit: "100" });
+    if (status) q.set("status", status);
+    api(`/api/admin/bookings?${q.toString()}`)
       .then((d) => setItems(listFrom<Appointment>(d, "bookings").length ? listFrom<Appointment>(d, "bookings") : listFrom<Appointment>(d, "appointments")))
       .catch((e) => toast.error(errMsg(e, "Could not load bookings.")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [status]);
 
   const filtered = useMemo(() => items.filter((a) =>
     (!status || a.status === status) &&

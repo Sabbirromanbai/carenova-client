@@ -39,6 +39,7 @@ export default function SchedulePage() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.date) return toast.warning("Please choose a date for the slot.");
+    if (form.date < new Date().toISOString().slice(0, 10)) return toast.warning("Slot date cannot be in the past.");
     if (!form.startTime.trim() || !form.endTime.trim()) return toast.warning("Please set start and end times (e.g. 6:30 PM).");
     if (!form.fee || Number(form.fee) <= 0) return toast.warning("Please set a valid consultation fee.");
     setBusy(true);
@@ -120,7 +121,7 @@ export default function SchedulePage() {
         <form onSubmit={save} className="space-y-4">
           <div>
             <label className={labelCls}>Date *</label>
-            <input type="date" value={form.date} onChange={set("date")} className={inputCls} />
+            <input type="date" min={new Date().toISOString().slice(0, 10)} value={form.date} onChange={set("date")} className={inputCls} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>

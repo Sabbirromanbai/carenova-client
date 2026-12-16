@@ -33,8 +33,13 @@ function Success() {
 
   useEffect(() => {
     if (!transactionId) return;
-    api<Payment | { payment: Payment }>(`/api/payments/${transactionId}`)
-      .then((d) => setPayment(("payment" in d ? d.payment : d) as Payment))
+    // API returns { transaction, appointment } — merge into one Payment.
+    api<{ transaction?: Payment; payment?: Payment; appointment?: Payment["appointment"] }>(
+      `/api/payments/${transactionId}`
+    )
+      .then((d) =>
+        setPayment({ ...(d.transaction || d.payment || (d as Payment)), appointment: d.appointment } as Payment)
+      )
       .catch(() => {});
   }, [transactionId]);
 

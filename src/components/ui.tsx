@@ -47,6 +47,9 @@ const statusStyles: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700 ring-amber-200",
   approved: "bg-emerald-100 text-emerald-700 ring-emerald-200",
   rejected: "bg-rose-100 text-rose-700 ring-rose-200",
+  Failed: "bg-rose-100 text-rose-700 ring-rose-200",
+  available: "bg-emerald-100 text-emerald-700 ring-emerald-200",
+  booked: "bg-rose-100 text-rose-700 ring-rose-200",
 };
 
 export function StatusPill({ status }: { status?: string }) {

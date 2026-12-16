@@ -9,7 +9,8 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Reveal from "./Reveal";
-import { departments, doctors, testimonials } from "@/lib/data";
+import { departments, doctors as demoFeatured, testimonials } from "@/lib/data";
+import { api } from "@/lib/api";
 
 const icons: Record<string, React.ElementType> = { HeartPulse, Brain, Baby, Sparkles, Bone, Stethoscope };
 
@@ -68,7 +69,22 @@ export function Departments() {
   );
 }
 
+interface FeaturedDoc { id: string; name: string; dept: string; clinic: string; city: string; fee: number; rating: number; reviews: number; exp: number; slot: string; photo: string }
 export function Doctors() {
+  const [doctors, setDoctors] = useState<FeaturedDoc[]>(demoFeatured.map((d, i) => ({ ...d, id: `demo-${i + 1}` })));
+  useEffect(() => {
+    api<{ doctors: Record<string, unknown>[] }>("/api/doctors?sort=rating&limit=6", { auth: false })
+      .then((data) => {
+        if (data.doctors?.length) {
+          setDoctors(data.doctors.map((d) => ({
+            id: String(d._id), name: String(d.name), dept: String(d.department), clinic: String(d.clinic), city: String(d.city),
+            fee: Number(d.fee), rating: Number(d.rating || 0), reviews: Number(d.reviews || 0), exp: Number(d.experience || 0),
+            slot: String(d.nextSlot || "Slots available"), photo: String(d.image || demoFeatured[0].photo),
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
   return (
     <section id="specialists" className="relative overflow-hidden bg-white/55 py-20 lg:py-28">
       <div className="ghost-word font-display pointer-events-none absolute left-0 top-6 text-[8rem] font-extrabold leading-none">Care</div>
@@ -112,7 +128,7 @@ export function Doctors() {
                       <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a7fb5]">Consultation fee</div>
                       <div className="font-display text-2xl font-extrabold">৳{doc.fee.toLocaleString()}</div>
                     </div>
-                    <Link href={`/doctors/demo-${i + 1}`} className="grad-btn rounded-full px-5 py-3 text-sm font-extrabold text-white">View &amp; Book</Link>
+                    <Link href={`/doctors/${doc.id}`} className="grad-btn rounded-full px-5 py-3 text-sm font-extrabold text-white">View &amp; Book</Link>
                   </div>
                 </div>
               </motion.article>

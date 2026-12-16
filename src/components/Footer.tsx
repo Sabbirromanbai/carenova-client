@@ -63,7 +63,7 @@ export default function Footer() {
           <div>
             <h3 className="font-display font-extrabold text-white">Platform</h3>
             <ul className="mt-4 space-y-2.5 text-[14.5px] font-medium">
-              {[["Find Specialists", "/find-specialists"], ["Clinics & Departments", "/clinics-departments"], ["How It Works", "/how-it-works"], ["AI Health Assistant", "/ai-assistant"], ["About Us", "/about"], ["Contact", "/contact"]].map(([l, href]) => (
+              {[["Find Specialists", "/find-specialists"], ["Clinics & Departments", "/clinics-departments"], ["How It Works", "/how-it-works"], ["AI Health Assistant", "/ai-assistant"], ["About Us", "/about"], ["Contact", "/contact"], ["Privacy Policy", "/privacy-policy"], ["Terms of Service", "/terms"]].map(([l, href]) => (
                 <li key={l}><Link href={href} className="transition hover:text-pink-300">{l}</Link></li>
               ))}
             </ul>

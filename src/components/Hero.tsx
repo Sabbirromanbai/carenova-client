@@ -42,7 +42,7 @@ export default function Hero() {
           </motion.p>
 
           <motion.form {...fade(0.35)} onSubmit={(e) => { e.preventDefault(); toast.success("Searching verified specialists for you…"); }}
-            className="card-shadow mt-8 grid gap-2 rounded-[1.75rem] bg-white p-2.5 sm:grid-cols-[1.35fr_.75fr_1.05fr_auto] sm:items-center sm:rounded-full">
+            className="card-shadow mt-8 grid gap-2 rounded-[1.75rem] bg-white p-2.5 sm:grid-cols-[1.1fr_.6fr_1.25fr_auto] sm:items-center sm:rounded-full">
             <label className="flex items-center gap-2.5 rounded-full bg-violet-50 px-4 py-3">
               <Stethoscope className="h-5 w-5 shrink-0 text-violet-600" />
               <input placeholder="Specialty" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />

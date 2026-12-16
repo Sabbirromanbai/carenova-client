@@ -25,8 +25,8 @@ export default function Footer() {
               <h2 className="font-display mx-auto max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">Your health deserves a specialist, not a queue.</h2>
               <p className="mx-auto mt-4 max-w-xl text-violet-100">Join 10,000+ patients who book verified doctors with CareNova — online or in-person, anywhere in Bangladesh.</p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <button onClick={() => toast.success("Find your specialist — booking opens in the next phase.")} className="rounded-full bg-white px-7 py-3.5 text-sm font-extrabold text-violet-800 shadow-xl transition hover:-translate-y-0.5">Book an Appointment</button>
-                <Link href="#ai" className="rounded-full bg-white/15 px-7 py-3.5 text-sm font-extrabold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25">Ask Nova AI</Link>
+                <Link href="/find-specialists" className="rounded-full bg-white px-7 py-3.5 text-sm font-extrabold text-violet-800 shadow-xl transition hover:-translate-y-0.5">Book an Appointment</Link>
+                <Link href="/ai-assistant" className="rounded-full bg-white/15 px-7 py-3.5 text-sm font-extrabold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25">Ask Nova AI</Link>
               </div>
             </div>
           </div>
@@ -63,8 +63,8 @@ export default function Footer() {
           <div>
             <h3 className="font-display font-extrabold text-white">Platform</h3>
             <ul className="mt-4 space-y-2.5 text-[14.5px] font-medium">
-              {["Find Specialists", "Clinics & Departments", "How It Works", "AI Health Assistant", "About Us", "Contact"].map((l) => (
-                <li key={l}><Link href="#" className="transition hover:text-pink-300">{l}</Link></li>
+              {[["Find Specialists", "/find-specialists"], ["Clinics & Departments", "/clinics-departments"], ["How It Works", "/how-it-works"], ["AI Health Assistant", "/ai-assistant"], ["About Us", "/about"], ["Contact", "/contact"]].map(([l, href]) => (
+                <li key={l}><Link href={href} className="transition hover:text-pink-300">{l}</Link></li>
               ))}
             </ul>
           </div>
@@ -72,8 +72,8 @@ export default function Footer() {
           <div>
             <h3 className="font-display font-extrabold text-white">Portals</h3>
             <ul className="mt-4 space-y-2.5 text-[14.5px] font-medium">
-              {["Patient Portal", "Doctor Portal", "Admin Portal", "Join as a Doctor", "My Appointments", "Payment History"].map((l) => (
-                <li key={l}><Link href="#" className="transition hover:text-pink-300">{l}</Link></li>
+              {[["Patient Portal", "/dashboard/patient"], ["Doctor Portal", "/dashboard/operator"], ["Admin Portal", "/dashboard/admin"], ["Join as a Doctor", "/register"], ["My Appointments", "/dashboard/patient/my-appointments"], ["Payment History", "/dashboard/patient/payment-history"]].map(([l, href]) => (
+                <li key={l}><Link href={href} className="transition hover:text-pink-300">{l}</Link></li>
               ))}
             </ul>
           </div>

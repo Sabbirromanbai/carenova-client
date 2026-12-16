@@ -3,7 +3,8 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { BadgeCheck, CalendarClock, MapPin, MonitorSmartphone, Search, ShieldCheck, Sparkles, Star, Stethoscope } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Counter } from "./Reveal";
 
 const Hero3D = dynamic(() => import("./Hero3D"), {
@@ -15,6 +16,15 @@ const chips = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Dhaka", 
 const fade = (d: number) => ({ initial: { opacity: 0, y: 34 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: d, ease: [0.22, 1, 0.36, 1] as const } });
 
 export default function Hero() {
+  const router = useRouter();
+  const [specialty, setSpecialty] = useState("");
+  const [city, setCity] = useState("");
+  const search = (q: string, c: string) => {
+    const params = new URLSearchParams();
+    if (q.trim()) params.set("search", q.trim());
+    if (c.trim()) params.set("city", c.trim());
+    router.push(`/find-specialists${params.toString() ? `?${params}` : ""}`);
+  };
   return (
     <section id="home" className="relative overflow-hidden pb-16 pt-28 sm:pt-32 lg:pb-24 lg:pt-36">
       <div className="blob absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full bg-violet-400/45" />
@@ -41,15 +51,15 @@ export default function Hero() {
             Find BMDC-verified doctors by department, city and fee. Pick a real-time slot, pay securely with SSLCommerz, and meet in-person or online — guided by our AI health assistant.
           </motion.p>
 
-          <motion.form {...fade(0.35)} onSubmit={(e) => { e.preventDefault(); toast.success("Searching verified specialists for you…"); }}
+          <motion.form {...fade(0.35)} onSubmit={(e) => { e.preventDefault(); search(specialty, city); }}
             className="card-shadow mt-8 grid gap-2 rounded-[1.75rem] bg-white p-2.5 sm:grid-cols-[1.1fr_.6fr_1.25fr_auto] sm:items-center sm:rounded-full">
             <label className="flex items-center gap-2.5 rounded-full bg-violet-50 px-4 py-3">
               <Stethoscope className="h-5 w-5 shrink-0 text-violet-600" />
-              <input placeholder="Specialty" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
+              <input value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder="Specialty" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
               <MapPin className="h-5 w-5 shrink-0 text-pink-500" />
-              <input placeholder="City" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
+              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3">
               <MonitorSmartphone className="h-5 w-5 shrink-0 text-cyan-600" />
@@ -65,7 +75,7 @@ export default function Hero() {
           <motion.div {...fade(0.45)} className="mt-5 flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-[#554a7d]">Popular:</span>
             {chips.map((c) => (
-              <button key={c} onClick={() => toast.info(`Showing ${c} specialists`)} className="rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 transition hover:-translate-y-0.5 hover:bg-violet-600 hover:text-white">{c}</button>
+              <button key={c} onClick={() => (["Dhaka", "Chattogram"].includes(c) ? search("", c) : search(c, ""))} className="rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-bold text-violet-800 ring-1 ring-violet-200 transition hover:-translate-y-0.5 hover:bg-violet-600 hover:text-white">{c}</button>
             ))}
           </motion.div>
 

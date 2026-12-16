@@ -6,7 +6,8 @@ import {
   ArrowRight, ArrowUpRight, Baby, BadgeCheck, Bone, Brain, CalendarCheck2, ChevronLeft, ChevronRight,
   CreditCard, HeartPulse, MapPin, Quote, SearchCheck, Send, ShieldCheck, Sparkles, Star, Stethoscope, Video,
 } from "lucide-react";
-import { toast } from "sonner";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Reveal from "./Reveal";
 import { departments, doctors, testimonials } from "@/lib/data";
 
@@ -29,6 +30,7 @@ export function Marquee() {
 }
 
 export function Departments() {
+  const router = useRouter();
   return (
     <section id="departments" className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -37,7 +39,7 @@ export function Departments() {
           <h2 className="font-display mt-4 max-w-xl text-4xl font-extrabold tracking-tight sm:text-5xl">Browse by <span className="grad-text">Department</span></h2>
           <p className="mt-3 max-w-lg text-[#554a7d]">Every department is led by BMDC-verified specialists with transparent fees and real patient reviews.</p>
         </Reveal>
-        <Reveal delay={0.1}><button onClick={() => toast.info("All departments page is coming in the next phase.")} className="group flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-extrabold text-violet-800 ring-1 ring-violet-200 transition hover:ring-violet-500">All Departments <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></button></Reveal>
+        <Reveal delay={0.1}><Link href="/clinics-departments" className="group flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-extrabold text-violet-800 ring-1 ring-violet-200 transition hover:ring-violet-500">All Departments <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link></Reveal>
       </div>
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -47,7 +49,7 @@ export function Departments() {
           return (
             <Reveal key={d.name} delay={i * 0.07}>
               <motion.button whileHover={{ y: -10, rotateX: 4, rotateY: -4 }} transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                onClick={() => toast.success(`${d.name}: ${d.doctors} verified doctors available`)}
+                onClick={() => router.push(`/find-specialists?department=${encodeURIComponent(d.name)}`)}
                 className={`card-shadow group relative w-full overflow-hidden rounded-[2rem] p-7 text-left transition ${dark ? "bg-gradient-to-br from-[#2a1065] via-violet-800 to-pink-700 text-white" : "bg-white"}`}>
                 <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${d.tint} opacity-15 blur-2xl transition group-hover:opacity-35`} />
                 <div className="relative flex items-start justify-between">
@@ -77,7 +79,7 @@ export function Doctors() {
             <h2 className="font-display mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Featured Medical <span className="grad-text">Specialists</span></h2>
             <p className="mt-3 max-w-lg text-[#554a7d]">Hand-picked specialists with the highest patient ratings this month — fees and next slots shown upfront, no surprises.</p>
           </Reveal>
-          <Reveal delay={0.1}><button onClick={() => toast.info("Find Specialists page with filters is coming in the next phase.")} className="group flex items-center gap-2 rounded-full bg-[#1e1040] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-violet-800">View All Specialists <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></button></Reveal>
+          <Reveal delay={0.1}><Link href="/find-specialists" className="group flex items-center gap-2 rounded-full bg-[#1e1040] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-violet-800">View All Specialists <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link></Reveal>
         </div>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -110,7 +112,7 @@ export function Doctors() {
                       <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a7fb5]">Consultation fee</div>
                       <div className="font-display text-2xl font-extrabold">৳{doc.fee.toLocaleString()}</div>
                     </div>
-                    <button onClick={() => toast.success(`Booking ${doc.name} — slot selection opens in the next phase.`)} className="grad-btn rounded-full px-5 py-3 text-sm font-extrabold text-white">View &amp; Book</button>
+                    <Link href={`/doctors/demo-${i + 1}`} className="grad-btn rounded-full px-5 py-3 text-sm font-extrabold text-white">View &amp; Book</Link>
                   </div>
                 </div>
               </motion.article>
@@ -158,10 +160,10 @@ export function AiAssistant() {
     { from: "user", text: "আমার মাথা ব্যথা আর বমি বমি ভাব হচ্ছে সকাল থেকে" },
     { from: "ai", text: "I understand — headache with nausea since morning can have several causes. Based on your symptoms, I recommend seeing a Neurology specialist today. Dr. Tanvir Hasan has a slot tomorrow at 10:00 AM." },
   ]);
+  const router = useRouter();
   const send = () => {
     if (!input.trim()) return;
-    setMsgs((m) => [...m, { from: "user", text: input }, { from: "ai", text: "Thank you for sharing. I have noted your symptoms and will recommend the right department and verified specialists for you. Full AI triage goes live in the next phase." }]);
-    setInput("");
+    router.push(`/ai-assistant?q=${encodeURIComponent(input.trim())}`);
   };
   return (
     <section id="ai" className="relative overflow-hidden bg-[#1e1040] py-20 text-white lg:py-28">

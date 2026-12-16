@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Check, Eye, EyeOff, Stethoscope, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import AuthShell from "@/components/AuthShell";
+import ImageUpload from "@/components/ImageUpload";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { inputCls, labelCls } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
@@ -101,10 +102,11 @@ export default function RegisterPage() {
             <label className={labelCls}>Phone (optional)</label>
             <input value={form.phone} onChange={set("phone")} placeholder="01XXXXXXXXX" className={inputCls} autoComplete="tel" />
           </div>
-          <div>
-            <label className={labelCls}>Profile photo URL (optional)</label>
-            <input value={form.image} onChange={set("image")} placeholder="https://i.ibb.co/… (ImgBB link)" className={inputCls} />
-          </div>
+          <ImageUpload
+            value={form.image}
+            onChange={(url) => setForm((f) => ({ ...f, image: url }))}
+            label={role === "operator" ? "Doctor profile photo (optional)" : "Profile photo (optional)"}
+          />
         </div>
 
         <div>

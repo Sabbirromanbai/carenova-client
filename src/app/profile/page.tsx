@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, ImagePlus, LayoutDashboard, Save } from "lucide-react";
+import { Camera, LayoutDashboard, Save } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
+import ImageUpload from "@/components/ImageUpload";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import { Avatar, PageHero, Spinner, inputCls, labelCls } from "@/components/ui";
@@ -79,14 +80,14 @@ export default function ProfilePage() {
                   <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" className={inputCls} />
                 </div>
               </div>
-              <div>
-                <label className={labelCls}>Profile photo URL</label>
-                <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://i.ibb.co/your-photo.jpg" className={inputCls} />
-                <p className="mt-2 flex items-start gap-1.5 text-xs font-semibold leading-relaxed text-[#6b5f96]">
-                  <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" />
-                  ImgBB-ready: upload your photo at imgbb.com, copy the direct image link and paste it here — your avatar updates instantly above.
-                </p>
-              </div>
+              <ImageUpload
+                value={form.image}
+                onChange={(url) => setForm((f) => ({ ...f, image: url }))}
+                label="Profile photo"
+              />
+              <p className="-mt-2 text-xs font-semibold leading-relaxed text-[#6b5f96]">
+                Upload a photo or paste an image link — your avatar updates instantly above. Remember to save changes.
+              </p>
               <div>
                 <label className={labelCls}>Bio</label>
                 <textarea value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={4}

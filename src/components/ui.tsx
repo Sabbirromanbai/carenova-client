@@ -140,10 +140,10 @@ export function BarChart({ data, valueKey, labelKey, format }: { data: Record<st
       {data.map((d, i) => {
         const v = values[i];
         return (
-          <div key={i} className="group flex flex-1 flex-col items-center gap-2">
+          <div key={i} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
             <span className="text-[11px] font-extrabold text-violet-700 opacity-0 transition group-hover:opacity-100">{format ? format(v) : v}</span>
             <motion.div
-              initial={{ height: 0 }} whileInView={{ height: `${Math.max((v / max) * 100, 3)}%` }} viewport={{ once: true }}
+              initial={{ height: 0 }} whileInView={{ height: `${Math.max((v / max) * 82, 3)}%` }} viewport={{ once: true }}
               transition={{ duration: 0.8, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="w-full max-w-12 rounded-t-2xl bg-gradient-to-t from-blue-600 via-violet-600 to-pink-500 shadow-[0_10px_24px_-10px_rgba(109,40,217,.7)]"
               style={{ minHeight: 6 }}

@@ -72,7 +72,7 @@ export default function OperatorAnalytics() {
             {breakdown.length === 0 ? (
               <p className="py-6 text-center font-bold text-[#6b5f96]">No appointments recorded yet.</p>
             ) : (
-              <ul className="space-y-4">
+              <ul className="list-stagger space-y-4">
                 {breakdown.map((b) => (
                   <li key={b.status} className="flex items-center gap-4">
                     <span className="w-32 shrink-0"><StatusPill status={b.status} /></span>

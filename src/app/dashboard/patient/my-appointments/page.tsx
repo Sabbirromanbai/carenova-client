@@ -124,7 +124,7 @@ export default function MyAppointments() {
 
       <Modal open={!!rxTarget} onClose={() => setRxTarget(null)} title="Digital Prescription">
         {rxTarget && (
-          <div className="space-y-4">
+          <div className="list-stagger space-y-4">
             <div className="rounded-3xl bg-violet-50 px-5 py-4">
               <div className="font-extrabold text-[#171233]">{rxTarget.doctorName} · {rxTarget.department}</div>
               <div className="text-sm font-semibold text-[#6b5f96]">{fmtDate(rxTarget.date)} · {rxTarget.startTime}{rxTarget.bookingRef ? ` · ${rxTarget.bookingRef}` : ""}</div>

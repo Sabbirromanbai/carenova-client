@@ -67,7 +67,7 @@ export default function PatientOverview() {
                   </Link>
                 </div>
               ) : (
-                <ul className="space-y-3">
+                <ul className="list-stagger space-y-3">
                   {upcoming.slice(0, 4).map((a) => (
                     <li key={a._id} className="flex flex-wrap items-center gap-3 rounded-3xl bg-violet-50 px-4.5 py-4 ring-1 ring-violet-100">
                       <span className="rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><CalendarClock className="h-5 w-5" /></span>
@@ -96,7 +96,7 @@ export default function PatientOverview() {
                 </div>
               </div>
               <Panel title="Quick actions">
-                <div className="grid gap-2.5">
+                <div className="list-stagger grid gap-2.5">
                   {[
                     { href: "/find-specialists", icon: Search, label: "Book a new appointment" },
                     { href: "/dashboard/patient/payment-history", icon: ReceiptText, label: "Download payment receipts" },

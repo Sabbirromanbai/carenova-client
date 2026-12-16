@@ -31,9 +31,9 @@ export function StatCard({ icon, label, value, sub, tint, delay = 0 }: {
 }) {
   return (
     <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -5, scale: 1.015 }} whileTap={{ scale: 0.99 }} className="card-shadow rounded-[1.75rem] bg-white p-5 ring-1 ring-violet-100">
+      whileHover={{ y: -5, scale: 1.015 }} whileTap={{ scale: 0.99 }} className="card-shadow group rounded-[1.75rem] bg-white p-5 ring-1 ring-violet-100">
       <div className="flex items-start justify-between gap-3">
-        <span className={`rounded-2xl bg-gradient-to-br ${tint} p-3 text-white shadow-lg`}>{icon}</span>
+        <span className={`icon-pop rounded-2xl bg-gradient-to-br ${tint} p-3 text-white shadow-lg`}>{icon}</span>
       </div>
       <div className="font-display mt-4 text-[1.7rem] font-extrabold leading-none text-[#171233]"><AnimatedValue value={value} /></div>
       <div className="mt-1.5 text-sm font-extrabold text-[#3b2d6b]">{label}</div>
@@ -68,7 +68,7 @@ export function TableWrap({ head, children }: { head: string[]; children: React.
         <thead>
           <tr className="border-b border-violet-100">{head.map((h) => <th key={h} className={thCls}>{h}</th>)}</tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody className="stagger-rows">{children}</tbody>
       </table>
     </div>
   );

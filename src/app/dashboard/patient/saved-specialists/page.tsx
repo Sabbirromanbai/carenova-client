@@ -38,7 +38,7 @@ export default function SavedSpecialists() {
           sub="Tap the heart icon on any doctor card to bookmark them here for quick rebooking — perfect for follow-up visits."
           action={<Link href="/find-specialists" className="grad-btn inline-block rounded-full px-7 py-3.5 text-sm font-extrabold text-white">Browse specialists</Link>} />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="list-stagger grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {doctors.map((doc, i) => (
             <motion.div key={doc._id} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: (i % 3) * 0.07 }} className="h-full">
               <DoctorCard doc={doc} saved />

@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Spinner } from "@/components/ui";
+import BrandLogo from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { dashboardPath, roleLabel, type Role } from "@/lib/types";
@@ -78,14 +78,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const menu = menus[user.role];
   const isActive = (href: string) => pathname === href;
 
-  const sidebar = (
+  const renderSidebar = (idSuffix: string) => (
     <div className="flex h-full flex-col">
-      <Link href="/" className="flex items-center gap-3 px-5 pb-2 pt-6">
-        <Image src="/logo-icon.png" alt="CareNova" width={48} height={42} className="h-11 w-auto" />
-        <span>
-          <span className="font-display block text-xl font-extrabold leading-none text-white">Care<span className="grad-text">Nova</span></span>
-          <span className="mt-1 block text-[11px] font-bold tracking-wide text-violet-300">Smart Care. Better Health.</span>
-        </span>
+      <Link href="/" aria-label="CareNova home" className="flex items-center px-5 pb-2 pt-6">
+        <BrandLogo onDark size="sm" />
       </Link>
 
       <div className="mx-4 mt-5 flex items-center gap-3 rounded-3xl bg-white/10 px-4 py-3.5 ring-1 ring-white/15">
@@ -103,14 +99,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {roleLabel[user.role]} Menu
       </p>
       <nav className="flex-1 space-y-1.5 overflow-y-auto px-4 pb-4">
-        {menu.map((m) => (
-          <Link key={m.href} href={m.href} onClick={() => setMobileOpen(false)}
-            className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition ${isActive(m.href)
-              ? "bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 text-white shadow-[0_14px_30px_-12px_rgba(236,72,153,.8)]"
-              : "text-violet-200 hover:bg-white/10 hover:text-white"}`}>
-            <m.icon className="h-5 w-5 shrink-0" />
-            {m.label}
-          </Link>
+        {menu.map((m, i) => (
+          <motion.div key={m.href} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, delay: 0.06 + i * 0.055, ease: [0.22, 1, 0.36, 1] }}>
+            <Link href={m.href} onClick={() => setMobileOpen(false)}
+              className={`group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition ${isActive(m.href)
+                ? "text-white"
+                : "text-violet-200 hover:translate-x-1 hover:bg-white/10 hover:text-white"}`}>
+              {isActive(m.href) && (
+                <motion.span layoutId={`dash-active-pill-${idSuffix}`} transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-600 via-violet-600 to-pink-500 shadow-[0_14px_30px_-12px_rgba(236,72,153,.8)]" />
+              )}
+              <m.icon className="icon-pop relative z-10 h-5 w-5 shrink-0" />
+              <span className="relative z-10">{m.label}</span>
+            </Link>
+          </motion.div>
         ))}
       </nav>
 
@@ -132,7 +134,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <aside className="sticky top-0 hidden h-screen overflow-hidden bg-gradient-to-b from-[#150a33] via-[#1e1040] to-[#2a1065] lg:block">
         <div className="blob absolute -left-20 top-40 h-56 w-56 rounded-full bg-violet-600/40" />
         <div className="blob absolute -right-16 bottom-10 h-48 w-48 rounded-full bg-pink-600/30" style={{ animationDelay: "-6s" }} />
-        <div className="relative h-full">{sidebar}</div>
+        <div className="relative h-full">{renderSidebar("desktop")}</div>
       </aside>
 
       <AnimatePresence>
@@ -142,7 +144,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="fixed inset-y-0 left-0 z-50 w-[280px] bg-gradient-to-b from-[#150a33] via-[#1e1040] to-[#2a1065] lg:hidden">
               <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="absolute right-4 top-5 rounded-full bg-white/10 p-2 text-white"><X className="h-5 w-5" /></button>
-              {sidebar}
+              {renderSidebar("mobile")}
             </motion.aside>
           </>
         )}
@@ -154,9 +156,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Menu className="h-5 w-5" />
           </button>
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold text-[#171233]">
+            <motion.p key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="truncate text-sm font-extrabold text-[#171233]">
               {menu.find((m) => isActive(m.href))?.label || `${roleLabel[user.role]} Dashboard`}
-            </p>
+            </motion.p>
             <p className="truncate text-xs font-semibold text-[#6b5f96]">Welcome back, {user.name}</p>
           </div>
           <div className="ml-auto flex items-center gap-2.5">

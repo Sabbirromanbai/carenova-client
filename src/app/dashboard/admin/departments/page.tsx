@@ -85,7 +85,7 @@ export default function AdminDepartments() {
           sub="Create your first department so doctors can register under it and patients can browse by specialty."
           action={<button onClick={openCreate} className="grad-btn inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold text-white"><Plus className="h-5 w-5" /> Add department</button>} />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="list-stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {departments.map((d, i) => {
             const Icon = icons[d.icon || ""] || Stethoscope;
             return (

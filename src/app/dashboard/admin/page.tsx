@@ -62,7 +62,7 @@ export default function AdminOverview() {
               {specialties.length === 0 ? (
                 <p className="py-10 text-center font-bold text-[#6b5f96]">Specialty rankings will appear as bookings grow.</p>
               ) : (
-                <ul className="space-y-4">
+                <ul className="list-stagger space-y-4">
                   {specialties.slice(0, 6).map((s) => (
                     <li key={s.name}>
                       <div className="flex items-center justify-between text-sm">

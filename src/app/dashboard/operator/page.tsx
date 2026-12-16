@@ -66,7 +66,7 @@ export default function OperatorOverview() {
                   </Link>
                 </div>
               ) : (
-                <ul className="space-y-3">
+                <ul className="list-stagger space-y-3">
                   {waiting.slice(0, 5).map((a) => (
                     <li key={a._id} className="flex flex-wrap items-center gap-3 rounded-3xl bg-violet-50 px-4.5 py-4 ring-1 ring-violet-100">
                       <span className="rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><Stethoscope className="h-5 w-5" /></span>
@@ -83,7 +83,7 @@ export default function OperatorOverview() {
             </Panel>
 
             <Panel title="Practice tools">
-              <div className="grid gap-2.5">
+              <div className="list-stagger grid gap-2.5">
                 {[
                   { href: "/dashboard/operator/schedule", icon: CalendarClock, label: "Create & manage slots" },
                   { href: "/dashboard/operator/queue", icon: Stethoscope, label: "Consult patients & write Rx" },

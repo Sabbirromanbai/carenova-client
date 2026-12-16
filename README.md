@@ -2,7 +2,7 @@
 
 **CareNova** is a next-generation telehealth & specialist care booking platform for Bangladesh. Patients find BMDC-verified specialists by department, city and fee, get AI symptom triage in Bangla & English, book real-time online or in-person slots, and pay securely through SSLCommerz (bKash, Nagad, Rocket, cards). Doctors manage schedules, patient queues, digital prescriptions and earnings analytics. Admins verify doctors, manage users/departments, and audit every transaction.
 
-- **Live site:** _Coming soon — deployment URL will be added here_ (e.g. `https://carenova.vercel.app`)
+- **Live site:** https://carenova-client.vercel.app/
 - **Client repo:** https://github.com/Sabbirromanbai/carenova-client
 - **Server repo:** https://github.com/Sabbirromanbai/carenova-server
 

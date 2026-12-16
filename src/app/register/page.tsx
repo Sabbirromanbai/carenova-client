@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Check, Eye, EyeOff, Stethoscope, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import AuthShell from "@/components/AuthShell";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { inputCls, labelCls } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
 import { cities } from "@/lib/data";
@@ -173,10 +174,20 @@ export default function RegisterPage() {
         <button disabled={busy} className="grad-btn w-full rounded-full py-4 text-[15px] font-extrabold text-white disabled:opacity-60">
           {busy ? "Creating your account…" : role === "operator" ? "Register as Doctor" : "Create free account"}
         </button>
-        <p className="text-center text-sm font-semibold text-[#554a7d]">
-          Already have an account? <Link href="/login" className="font-extrabold text-violet-700 hover:text-pink-600">Sign in</Link>
-        </p>
       </form>
+
+      <div className="mt-6 flex items-center gap-3" aria-hidden>
+        <span className="h-px flex-1 bg-violet-200" />
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8a7fb5]">or</span>
+        <span className="h-px flex-1 bg-violet-200" />
+      </div>
+      <div className="mt-4">
+        <GoogleSignInButton />
+      </div>
+      <p className="mt-2.5 text-center text-xs font-semibold text-[#6b5f96]">Google sign-up creates a patient account instantly.</p>
+      <p className="mt-5 text-center text-sm font-semibold text-[#554a7d]">
+        Already have an account? <Link href="/login" className="font-extrabold text-violet-700 hover:text-pink-600">Sign in</Link>
+      </p>
     </AuthShell>
   );
 }

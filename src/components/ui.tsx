@@ -68,6 +68,24 @@ export function Spinner({ label = "Loading…" }: { label?: string }) {
   );
 }
 
+export function SkeletonCards({ count = 6 }: { count?: number }) {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading" role="status">
+      {Array.from({ length: count }).map((_, i) => (
+        <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
+          className="overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-violet-100">
+          <div className="h-44 animate-pulse bg-gradient-to-br from-violet-200 via-violet-100 to-pink-100" />
+          <div className="space-y-3 p-5">
+            <div className="h-4 w-2/3 animate-pulse rounded-full bg-violet-100" />
+            <div className="h-3.5 w-1/2 animate-pulse rounded-full bg-violet-50" />
+            <div className="h-10 w-full animate-pulse rounded-full bg-violet-100" />
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export function EmptyState({ icon, title, sub, action }: { icon: React.ReactNode; title: string; sub: string; action?: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="card-shadow rounded-[2rem] bg-white px-6 py-14 text-center">

@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DoctorCard from "@/components/DoctorCard";
 import Reveal from "@/components/Reveal";
-import { EmptyState, PageHero, Spinner, inputCls, labelCls } from "@/components/ui";
+import { EmptyState, PageHero, SkeletonCards, Spinner, inputCls, labelCls } from "@/components/ui";
 import { api } from "@/lib/api";
 import { cities, demoDoctors } from "@/lib/data";
 import type { Doctor } from "@/lib/types";
@@ -158,7 +158,7 @@ function FindSpecialists() {
         </div>
 
         {loading ? (
-          <Spinner label="Finding verified specialists…" />
+          <SkeletonCards />
         ) : doctors.length === 0 ? (
           <div className="mt-6">
             <EmptyState

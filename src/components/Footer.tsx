@@ -1,0 +1,103 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { toast } from "sonner";
+import Reveal from "./Reveal";
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 fill-current" aria-label="X">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="relative overflow-hidden">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2.75rem] bg-gradient-to-br from-blue-700 via-violet-700 to-pink-600 px-7 py-14 text-center text-white shadow-[0_45px_90px_-35px_rgba(109,40,217,.8)] sm:px-12">
+            <div className="blob absolute -left-16 -top-16 h-64 w-64 rounded-full bg-cyan-300/40" />
+            <div className="blob absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-pink-300/40" style={{ animationDelay: "-7s" }} />
+            <div className="relative">
+              <h2 className="font-display mx-auto max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">Your health deserves a specialist, not a queue.</h2>
+              <p className="mx-auto mt-4 max-w-xl text-violet-100">Join 10,000+ patients who book verified doctors with CareNova — online or in-person, anywhere in Bangladesh.</p>
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <button onClick={() => toast.success("Find your specialist — booking opens in the next phase.")} className="rounded-full bg-white px-7 py-3.5 text-sm font-extrabold text-violet-800 shadow-xl transition hover:-translate-y-0.5">Book an Appointment</button>
+                <Link href="#ai" className="rounded-full bg-white/15 px-7 py-3.5 text-sm font-extrabold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25">Ask Nova AI</Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+
+      <div className="mt-16 bg-[#150a33] text-violet-200">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:px-8">
+          <div>
+            <div className="flex items-center gap-3">
+              <Image src="/logo-icon.png" alt="CareNova icon" width={56} height={49} className="h-12 w-auto rounded-xl bg-white/95 p-1" />
+              <div>
+                <div className="font-display text-2xl font-extrabold text-white">Care<span className="grad-text">Nova</span></div>
+                <div className="text-xs font-bold tracking-wide text-violet-300">Smart Care. Better Health.</div>
+              </div>
+            </div>
+            <p className="mt-5 max-w-sm text-[14.5px] leading-relaxed text-violet-300">
+              Bangladesh&apos;s specialist booking platform — verified doctors, real-time slots, AI triage and secure payments in one place.
+            </p>
+            <div className="mt-6 flex gap-2.5">
+              {[
+                { icon: <Facebook className="h-4.5 w-4.5" />, label: "Facebook" },
+                { icon: <XIcon />, label: "X" },
+                { icon: <Instagram className="h-4.5 w-4.5" />, label: "Instagram" },
+                { icon: <Linkedin className="h-4.5 w-4.5" />, label: "LinkedIn" },
+                { icon: <Youtube className="h-4.5 w-4.5" />, label: "YouTube" },
+              ].map((s) => (
+                <button key={s.label} aria-label={s.label} onClick={() => toast.info(`CareNova on ${s.label} — link coming soon.`)}
+                  className="rounded-full bg-white/10 p-3 text-white ring-1 ring-white/15 transition hover:-translate-y-1 hover:bg-gradient-to-br hover:from-violet-500 hover:to-pink-500">{s.icon}</button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-display font-extrabold text-white">Platform</h3>
+            <ul className="mt-4 space-y-2.5 text-[14.5px] font-medium">
+              {["Find Specialists", "Clinics & Departments", "How It Works", "AI Health Assistant", "About Us", "Contact"].map((l) => (
+                <li key={l}><Link href="#" className="transition hover:text-pink-300">{l}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display font-extrabold text-white">Portals</h3>
+            <ul className="mt-4 space-y-2.5 text-[14.5px] font-medium">
+              {["Patient Portal", "Doctor Portal", "Admin Portal", "Join as a Doctor", "My Appointments", "Payment History"].map((l) => (
+                <li key={l}><Link href="#" className="transition hover:text-pink-300">{l}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display font-extrabold text-white">Get in touch</h3>
+            <ul className="mt-4 space-y-3.5 text-[14.5px] font-medium">
+              <li className="flex gap-2.5"><MapPin className="mt-0.5 h-4.5 w-4.5 shrink-0 text-pink-400" /> Agrabad, Chattogram, Bangladesh</li>
+              <li className="flex gap-2.5"><Phone className="mt-0.5 h-4.5 w-4.5 shrink-0 text-pink-400" /> Hotline: 09612-345678 (8 AM – 10 PM)</li>
+              <li className="flex gap-2.5"><Mail className="mt-0.5 h-4.5 w-4.5 shrink-0 text-pink-400" /> support@carenova.health</li>
+            </ul>
+            <div className="mt-5 rounded-2xl bg-red-500/15 px-4 py-3 text-[13px] font-bold text-red-200 ring-1 ring-red-400/30">
+              Emergency? Call 999 immediately — do not wait for an online appointment.
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-[13px] text-violet-300 sm:px-6 lg:flex-row lg:px-8 lg:text-left">
+            <p>© {new Date().getFullYear()} CareNova. All rights reserved.</p>
+            <p className="max-w-2xl">Health disclaimer: CareNova connects patients with independent licensed practitioners. Content and AI guidance on this platform are informational and not a substitute for professional medical advice, diagnosis or treatment.</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -89,7 +89,7 @@ export default function Hero() {
 
         <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative mx-auto w-full max-w-[560px]">
           <div className="relative h-[430px] overflow-hidden rounded-[2.75rem] bg-gradient-to-br from-[#2a1065] via-[#4c1d95] to-[#9d174d] shadow-[0_45px_90px_-35px_rgba(76,29,149,.75)] sm:h-[520px]">
-            {/* Hero care moment — Pexels free stock video by Pavel Danilyuk (https://www.pexels.com/video/a-female-doctor-using-a-stethoscope-on-a-patient-7579594/), trimmed to a 3s loop */}
+            {/* Hero care moment — Pexels free stock video by Pavel Danilyuk (https://www.pexels.com/video/a-female-doctor-using-a-stethoscope-on-a-patient-7579594/), trimmed to a 10s seamless loop */}
             <video
               className="absolute inset-0 h-full w-full object-cover"
               src="/hero-care.mp4"

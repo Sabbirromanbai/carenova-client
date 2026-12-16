@@ -116,7 +116,7 @@ export default function IntroSplash() {
             </motion.div>
 
             {/* wordmark letter stagger + gradient sweep */}
-            <div className="relative mt-7 overflow-hidden px-2">
+            <div className="relative mt-7 px-2 pb-2">
               <h1 className="font-display flex text-5xl font-extrabold tracking-tight text-white drop-shadow-[0_10px_30px_rgba(42,16,101,.5)] sm:text-6xl">
                 {LETTERS.map((ch, i) => (
                   <motion.span
@@ -124,7 +124,8 @@ export default function IntroSplash() {
                     initial={{ opacity: 0, y: 34, rotateX: -70 }}
                     animate={{ opacity: 1, y: 0, rotateX: 0 }}
                     transition={{ duration: 0.55, delay: 0.28 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                    className={i >= 4 ? "grad-text grad-text-anim" : undefined}
+                    className={i >= 4 ? "grad-text-anim bg-clip-text text-transparent" : undefined}
+                    style={i >= 4 ? { backgroundImage: "linear-gradient(92deg,#67e8f9,#c4b5fd 45%,#f9a8d4)" } : undefined}
                   >
                     {ch}
                   </motion.span>

@@ -4,7 +4,7 @@ import { CalendarClock, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Panel, TableWrap, listFrom, tdCls } from "@/components/Dash";
 import { ConfirmModal, EmptyState, Modal, Spinner, StatusPill, inputCls, labelCls } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, taka, fmtTime} from "@/lib/api";
 import type { Slot } from "@/lib/types";
 
 const empty = { date: "", startTime: "", endTime: "", fee: "", mode: "Online" };
@@ -21,7 +21,7 @@ export default function SchedulePage() {
   const load = useCallback(async () => {
     try {
       const data = await api("/api/slots/mine");
-      setSlots(listFrom<Slot>(data, "slots").sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`)));
+      setSlots(listFrom<Slot>(data, "slots").sort((a, b) => `${a.date}${fmtTime(a.startTime)}`.localeCompare(`${b.date}${b.startTime}`)));
     } catch (e) {
       toast.error(errMsg(e, "Could not load your slots."));
     } finally { setLoading(false); }
@@ -40,7 +40,7 @@ export default function SchedulePage() {
     e.preventDefault();
     if (!form.date) return toast.warning("Please choose a date for the slot.");
     if (form.date < new Date().toISOString().slice(0, 10)) return toast.warning("Slot date cannot be in the past.");
-    if (!form.startTime.trim() || !form.endTime.trim()) return toast.warning("Please set start and end times (e.g. 6:30 PM).");
+    if (!form.startTime.trim() || !form.endTime.trim()) return toast.warning("Please set start and end times.");
     if (!form.fee || Number(form.fee) <= 0) return toast.warning("Please set a valid consultation fee.");
     setBusy(true);
     const body = { date: form.date, startTime: form.startTime.trim(), endTime: form.endTime.trim(), fee: Number(form.fee), mode: form.mode };
@@ -97,11 +97,14 @@ export default function SchedulePage() {
             {slots.map((s) => (
               <tr key={s._id} className="border-b border-violet-50 transition hover:bg-violet-50/60">
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{fmtDate(s.date)}</td>
-                <td className={tdCls}>{s.startTime} – {s.endTime}</td>
+                <td className={tdCls}>{fmtTime(s.startTime)} – {fmtTime(s.endTime)}</td>
                 <td className={tdCls}>{s.mode}</td>
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(s.fee)}</td>
                 <td className={tdCls}><StatusPill status={s.status} /></td>
                 <td className={tdCls}>
+                  {s.status === "booked" ? (
+                    <span className="text-xs font-bold text-[#6b5f96]">Locked by booking</span>
+                  ) : (
                   <div className="flex gap-1.5">
                     <button onClick={() => openEdit(s)} className="flex items-center gap-1.5 rounded-full bg-violet-100 px-3.5 py-2 text-xs font-extrabold text-violet-800 transition hover:bg-violet-600 hover:text-white">
                       <Pencil className="h-3.5 w-3.5" /> Edit
@@ -110,6 +113,7 @@ export default function SchedulePage() {
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </button>
                   </div>
+                  )}
                 </td>
               </tr>
             ))}
@@ -126,11 +130,11 @@ export default function SchedulePage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>Start time *</label>
-              <input value={form.startTime} onChange={set("startTime")} placeholder="6:30 PM" className={inputCls} />
+              <input type="time" value={form.startTime} onChange={set("startTime")} className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>End time *</label>
-              <input value={form.endTime} onChange={set("endTime")} placeholder="7:00 PM" className={inputCls} />
+              <input type="time" value={form.endTime} onChange={set("endTime")} className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>Fee (৳) *</label>
@@ -155,7 +159,7 @@ export default function SchedulePage() {
 
       <ConfirmModal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={remove} busy={busy}
         title="Delete this slot?"
-        message={deleteTarget ? `The ${deleteTarget.mode} slot on ${fmtDate(deleteTarget.date)} at ${deleteTarget.startTime} will be removed from your public schedule.` : ""}
+        message={deleteTarget ? `The ${deleteTarget.mode} slot on ${fmtDate(deleteTarget.date)} at ${fmtTime(deleteTarget.startTime)} will be removed from your public schedule.` : ""}
         confirmLabel="Yes, delete slot" />
     </div>
   );

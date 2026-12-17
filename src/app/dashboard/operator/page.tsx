@@ -5,7 +5,7 @@ import { ArrowRight, BarChart3, CalendarCheck2, CalendarClock, Star, Stethoscope
 import { toast } from "sonner";
 import { Panel, StatCard, listFrom } from "@/components/Dash";
 import { EmptyState, Spinner, StatusPill } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, taka, fmtTime} from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 
@@ -72,7 +72,7 @@ export default function OperatorOverview() {
                       <span className="rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><Stethoscope className="h-5 w-5" /></span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-extrabold text-[#171233]">{a.patientName || "Patient"}</div>
-                        <div className="truncate text-sm font-semibold text-[#6b5f96]">{fmtDate(a.date)} · {a.startTime} · {a.mode}{a.symptoms ? ` · ${a.symptoms}` : ""}</div>
+                        <div className="truncate text-sm font-semibold text-[#6b5f96]">{fmtDate(a.date)} · {fmtTime(a.startTime)} · {a.mode}{a.symptoms ? ` · ${a.symptoms}` : ""}</div>
                       </div>
                       <StatusPill status={a.status} />
                       <StatusPill status={a.paymentStatus} />

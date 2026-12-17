@@ -74,7 +74,14 @@ export default function VerificationPage() {
                   </div>
                 </td>
                 <td className={tdCls}>{d.department}</td>
-                <td className={`${tdCls} font-mono text-[13px] font-bold text-[#171233]`}>{d.bmdc || "—"}</td>
+                <td className={`${tdCls} font-mono text-[13px] font-bold text-[#171233]`}>
+                  {d.bmdc || "—"}
+                  {d.licenseDocUrl && (
+                    <a href={d.licenseDocUrl} target="_blank" rel="noreferrer" className="mt-1 block font-sans text-xs font-extrabold text-violet-700 underline">
+                      View license document
+                    </a>
+                  )}
+                </td>
                 <td className={tdCls}>{d.clinic}<div className="text-xs font-bold text-[#6b5f96]">{d.city}</div></td>
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(d.fee)}</td>
                 <td className={tdCls}>
@@ -85,7 +92,7 @@ export default function VerificationPage() {
                 </td>
                 <td className={tdCls}>
                   <div className="flex flex-wrap gap-1.5">
-                    {d.status !== "approved" && (
+                    {d.status === "pending" && (
                       <button disabled={busyId === d._id} onClick={() => act(d, { verified: true, status: "approved" }, `${d.name} approved and verified.`)}
                         className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5 disabled:opacity-60">
                         <CheckCircle2 className="h-3.5 w-3.5" /> Approve

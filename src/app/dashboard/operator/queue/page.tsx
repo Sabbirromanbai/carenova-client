@@ -4,7 +4,7 @@ import { FileText, Play, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 import { Panel, TableWrap, listFrom, tdCls } from "@/components/Dash";
 import { EmptyState, Modal, Spinner, StatusPill, inputCls, labelCls } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, taka, fmtTime} from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 
 export default function QueuePage() {
@@ -25,14 +25,46 @@ export default function QueuePage() {
 
   useEffect(() => { load(); }, [load]);
 
+  const [actionBusy, setActionBusy] = useState<string | null>(null);
   const setStatus = async (a: Appointment, status: string) => {
+    setActionBusy(a._id);
     try {
       await api(`/api/appointments/${a._id}/status`, { method: "PATCH", body: { status } });
       toast.success(status === "In-Progress" ? `Consultation started with ${a.patientName || "patient"}.` : `Appointment marked ${status}.`);
       await load();
     } catch (e) {
       toast.error(errMsg(e, "Could not update appointment status."));
-    }
+    } finally { setActionBusy(null); }
+  };
+
+  const setAttendance = async (a: Appointment, attendance: string) => {
+    setActionBusy(a._id);
+    try {
+      await api(`/api/appointments/${a._id}/attendance`, { method: "PATCH", body: { attendance } });
+      toast.success(`Attendance marked ${attendance} for ${a.patientName || "patient"}.`);
+      await load();
+    } catch (e) {
+      toast.error(errMsg(e, "Could not mark attendance."));
+    } finally { setActionBusy(null); }
+  };
+
+  const downloadNotes = (a: Appointment) => {
+    const lines = [
+      "CareNova — Consultation Notes",
+      `Booking: ${a.bookingRef || "-"}  Date: ${fmtDate(a.date)} ${fmtTime(a.startTime)} (${a.mode})`,
+      `Patient: ${a.patientName || "Patient"}`,
+      `Symptoms: ${a.symptoms || "-"}`,
+      `History: ${a.history || "-"}`,
+      `Diagnosis: ${a.prescription?.diagnosis || "-"}`,
+      `Medicines: ${a.prescription?.medicines || "-"}`,
+      `Notes: ${a.prescription?.notes || "-"}`,
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([lines], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `CareNova-Notes-${a.bookingRef || a._id}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const openRx = (a: Appointment) => {
@@ -71,7 +103,7 @@ export default function QueuePage() {
         <EmptyState icon={<Stethoscope className="h-7 w-7" />} title="Queue is empty"
           sub="Patient bookings will appear here with their symptoms and medical history, ready for consultation." />
       ) : (
-        <Panel title={`Patient queue (${items.length})`} sub="Flow: Pending → In-Progress → Completed with prescription">
+        <Panel title={`Patient queue (${items.length})`} sub="Flow: Confirmed (paid) → In-Progress → Completed with prescription">
           <TableWrap head={["Patient", "Symptoms & History", "Slot", "Fee", "Status", "Actions"]}>
             {items.map((a) => (
               <tr key={a._id} className="border-b border-violet-50 align-top transition hover:bg-violet-50/60">
@@ -84,25 +116,34 @@ export default function QueuePage() {
                   <p className="font-semibold leading-snug text-[#3b2d6b]">{a.symptoms || "—"}</p>
                   {a.history && <p className="mt-1 text-xs font-semibold leading-snug text-[#6b5f96]">History: {a.history}</p>}
                 </td>
-                <td className={tdCls}>{fmtDate(a.date)}<div className="text-xs font-bold text-[#6b5f96]">{a.startTime} · {a.mode}</div></td>
+                <td className={tdCls}>{fmtDate(a.date)}<div className="text-xs font-bold text-[#6b5f96]">{fmtTime(a.startTime)} · {a.mode}</div></td>
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(a.fee)}</td>
                 <td className={tdCls}><StatusPill status={a.status} /></td>
                 <td className={tdCls}>
                   <div className="flex flex-wrap gap-1.5">
-                    {(a.status === "Pending" || a.status === "Confirmed") && (
-                      <button onClick={() => setStatus(a, "In-Progress")} className="flex items-center gap-1.5 rounded-full bg-cyan-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5">
+                    {a.status === "Confirmed" && (
+                      <button disabled={actionBusy === a._id} onClick={() => setStatus(a, "In-Progress")} className="flex items-center gap-1.5 rounded-full bg-cyan-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5">
                         <Play className="h-3.5 w-3.5" /> Start consult
                       </button>
                     )}
-                    {a.status !== "Cancelled" && (
+                    {(a.status === "In-Progress" || a.status === "Completed") && (
                       <button onClick={() => openRx(a)} className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5">
                         <FileText className="h-3.5 w-3.5" /> Consult &amp; Rx
                       </button>
                     )}
                     {a.status === "In-Progress" && (
-                      <button onClick={() => setStatus(a, "Completed")} className="rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5">
+                      <button disabled={actionBusy === a._id} onClick={() => setStatus(a, "Completed")} className="rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5">
                         Mark completed
                       </button>
+                    )}
+                    {(a.status === "Confirmed" || a.status === "In-Progress" || a.status === "Completed") && (
+                      <>
+                        <button disabled={actionBusy === a._id} onClick={() => setAttendance(a, "Present")} className={`rounded-full px-3.5 py-2 text-xs font-extrabold shadow transition hover:-translate-y-0.5 ${a.attendance === "Present" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"}`}>Present</button>
+                        <button disabled={actionBusy === a._id} onClick={() => setAttendance(a, "Absent")} className={`rounded-full px-3.5 py-2 text-xs font-extrabold shadow transition hover:-translate-y-0.5 ${a.attendance === "Absent" ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-600 ring-1 ring-rose-200"}`}>Absent</button>
+                      </>
+                    )}
+                    {a.prescription && (
+                      <button onClick={() => downloadNotes(a)} className="rounded-full bg-violet-100 px-3.5 py-2 text-xs font-extrabold text-violet-800 transition hover:bg-violet-600 hover:text-white">Download notes</button>
                     )}
                   </div>
                 </td>
@@ -116,7 +157,7 @@ export default function QueuePage() {
         {rxTarget && (
           <form onSubmit={saveRx} className="space-y-4">
             <div className="rounded-3xl bg-violet-50 px-5 py-4">
-              <div className="font-extrabold text-[#171233]">{rxTarget.patientName || "Patient"} · {fmtDate(rxTarget.date)} · {rxTarget.startTime} ({rxTarget.mode})</div>
+              <div className="font-extrabold text-[#171233]">{rxTarget.patientName || "Patient"} · {fmtDate(rxTarget.date)} · {fmtTime(rxTarget.startTime)} ({rxTarget.mode})</div>
               <p className="mt-1.5 text-sm font-semibold leading-relaxed text-[#554a7d]"><b>Symptoms:</b> {rxTarget.symptoms || "—"}</p>
               {rxTarget.history && <p className="mt-1 text-sm font-semibold leading-relaxed text-[#554a7d]"><b>History:</b> {rxTarget.history}</p>}
             </div>

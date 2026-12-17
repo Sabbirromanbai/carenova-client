@@ -4,7 +4,7 @@ import { CalendarClock, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Panel, TableWrap, listFrom, tdCls } from "@/components/Dash";
 import { EmptyState, Spinner, StatusPill, inputCls } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, taka, fmtTime} from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 
 export default function AdminBookings() {
@@ -57,7 +57,7 @@ export default function AdminBookings() {
                 <td className={`${tdCls} font-mono text-[13px] font-bold text-[#171233]`}>{a.bookingRef || a._id.slice(-8)}</td>
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{a.patientName || "Patient"}</td>
                 <td className={tdCls}>{a.doctorName || "Doctor"}<div className="text-xs font-bold text-[#6b5f96]">{a.department}</div></td>
-                <td className={tdCls}>{fmtDate(a.date)}<div className="text-xs font-bold text-[#6b5f96]">{a.startTime} · {a.mode}</div></td>
+                <td className={tdCls}>{fmtDate(a.date)}<div className="text-xs font-bold text-[#6b5f96]">{fmtTime(a.startTime)} · {a.mode}</div></td>
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(a.fee)}</td>
                 <td className={tdCls}><StatusPill status={a.status} /></td>
                 <td className={tdCls}><StatusPill status={a.paymentStatus} /></td>

@@ -104,10 +104,11 @@ function MockCheckout() {
   const [attempted, setAttempted] = useState(false);
   const [payment, setPayment] = useState<Payment | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
-    if (!transactionId) return;
+    if (!transactionId) { setLoadError("Missing transaction ID. Please start checkout from your appointment."); return; }
     // API returns { transaction, appointment } — merge into one Payment.
     api<{ transaction?: Payment; payment?: Payment; appointment?: Payment["appointment"] }>(
       `/api/payments/${transactionId}`
@@ -115,10 +116,11 @@ function MockCheckout() {
       .then((d) =>
         setPayment({ ...(d.transaction || d.payment || (d as Payment)), appointment: d.appointment } as Payment)
       )
-      .catch(() => {});
+      .catch((e) => setLoadError(errMsg(e, "Could not load this payment. Please login and try again from your dashboard.")));
   }, [transactionId]);
 
   const amount = payment?.amount;
+  const alreadyPaid = payment?.status === "Paid";
   const isCard = method === "Card";
 
   const errors: Record<string, string | null> = isCard
@@ -215,7 +217,7 @@ function MockCheckout() {
           <div className="text-center">
             <div className="flex justify-center"><BrandLogo size="lg" /></div>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-700 ring-1 ring-amber-200">
-              <Landmark className="h-3.5 w-3.5" /> SSLCommerz Sandbox · Test Mode
+              <Landmark className="h-3.5 w-3.5" /> Demo Checkout · Test Mode
             </span>
           </div>
 
@@ -233,7 +235,13 @@ function MockCheckout() {
               <p id="payment-method-label" className="text-[13px] font-extrabold uppercase tracking-wide text-[#6b5f96]">
                 Choose payment method
               </p>
-              <div
+              {loadError && (
+            <p role="alert" className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700 ring-1 ring-rose-200">{loadError}</p>
+          )}
+          {alreadyPaid && (
+            <p className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200">This payment is already completed.</p>
+          )}
+          <div
                 role="radiogroup"
                 aria-labelledby="payment-method-label"
                 onKeyDown={onGroupKeyDown}
@@ -393,7 +401,10 @@ function MockCheckout() {
                     : `Enter a valid ${method} number to enable payment.`}
                 </p>
               )}
-              <button onClick={() => router.push(`/payment/cancel?transactionId=${encodeURIComponent(transactionId)}`)}
+              <button onClick={async () => {
+                  try { await api("/api/payments/mock/cancel", { method: "POST", body: { transactionId } }); } catch {}
+                  router.push(`/payment/cancel?transactionId=${encodeURIComponent(transactionId)}`);
+                }}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-violet-50 py-3.5 text-sm font-extrabold text-violet-800 ring-1 ring-violet-200 transition hover:bg-rose-50 hover:text-rose-600">
                 <XCircle className="h-4.5 w-4.5" /> Cancel and return to CareNova
               </button>

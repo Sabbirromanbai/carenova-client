@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { fmtDate } from "./api";
+import { fmtDate, fmtTime } from "./api";
 import type { Appointment, Payment } from "./types";
 
 export interface ReceiptData {
@@ -16,7 +16,7 @@ export function downloadReceipt({ appointment: a, payment: p, transactionId, pat
   const W = 210;
   const fee = Number(p?.amount ?? a?.fee ?? 0);
   const txn = transactionId || p?.transactionId || "—";
-  const paid = (p?.status || p?.paymentStatus || a?.paymentStatus || "Paid").toString();
+  const paid = (p?.status || p?.paymentStatus || a?.paymentStatus || "Unpaid").toString();
 
   // Header band
   doc.setFillColor(30, 16, 64);
@@ -70,9 +70,9 @@ export function downloadReceipt({ appointment: a, payment: p, transactionId, pat
   if (doctorBmdc) row("BMDC Reg. No.", doctorBmdc);
   row("Department", a?.department || "—");
   row("Date", fmtDate(a?.date));
-  row("Time", a ? `${a.startTime}${a.endTime ? ` – ${a.endTime}` : ""}` : "—");
+  row("Time", a ? `${fmtTime(a.startTime)}${a.endTime ? ` – ${fmtTime(a.endTime)}` : ""}` : "—");
   row("Mode", a?.mode || "—");
-  row("Appointment status", a?.status || "Confirmed");
+  row("Appointment status", a?.status || "—");
 
   y += 4;
   section("Fee Breakdown");
@@ -89,8 +89,8 @@ export function downloadReceipt({ appointment: a, payment: p, transactionId, pat
 
   section("Payment Confirmation");
   row("Payment status", paid);
-  row("Gateway", p?.gateway || "SSLCommerz");
-  row("Method", p?.method || "bKash / Card");
+  row("Gateway", p?.gateway || "—");
+  row("Method", p?.method || "—");
   row("Transaction ID", txn);
   row("Paid on", p?.createdAt ? new Date(p.createdAt).toLocaleString("en-GB") : new Date().toLocaleString("en-GB"));
 

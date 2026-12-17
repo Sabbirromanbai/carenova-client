@@ -23,7 +23,7 @@ export default function PaymentHistory() {
           api("/api/payments/mine"),
           api("/api/appointments/mine").catch(() => null),
         ]);
-        setPayments(listFrom<Payment>(p, "payments"));
+        setPayments(listFrom<Payment>(p, "transactions"));
         setAppointments(listFrom<Appointment>(a, "appointments"));
       } catch (e) {
         toast.error(errMsg(e, "Could not load your payment history."));
@@ -41,7 +41,7 @@ export default function PaymentHistory() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#171233] sm:text-4xl">Payment <span className="grad-text">History</span></h1>
-        <p className="mt-1.5 font-medium text-[#554a7d]">Every SSLCommerz transaction with downloadable PDF receipts.</p>
+        <p className="mt-1.5 font-medium text-[#554a7d]">Every transaction with downloadable PDF receipts for completed payments.</p>
       </div>
 
       {loading ? <Spinner label="Loading payment history…" /> : payments.length === 0 ? (
@@ -53,7 +53,7 @@ export default function PaymentHistory() {
           <TableWrap head={["Transaction ID", "Doctor / Booking", "Date", "Amount", "Status", "Receipt"]}>
             {payments.map((p, i) => {
               const appt = p.appointment || appointments.find((x) => x._id === p.appointmentId);
-              const status = p.status || p.paymentStatus || "Paid";
+              const status = p.status || p.paymentStatus || "Pending";
               return (
                 <tr key={p._id || p.transactionId || i} className="border-b border-violet-50 transition hover:bg-violet-50/60">
                   <td className={`${tdCls} font-mono text-[13px] font-bold text-[#171233]`}>{p.transactionId}</td>
@@ -65,9 +65,13 @@ export default function PaymentHistory() {
                   <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(p.amount)}</td>
                   <td className={tdCls}><StatusPill status={status} /></td>
                   <td className={tdCls}>
-                    <button onClick={() => receiptFor(p)} className="flex items-center gap-1.5 rounded-full bg-violet-100 px-3.5 py-2 text-xs font-extrabold text-violet-800 transition hover:bg-violet-600 hover:text-white">
-                      <Download className="h-3.5 w-3.5" /> PDF Receipt
-                    </button>
+                    {status === "Paid" ? (
+                      <button onClick={() => receiptFor(p)} className="flex items-center gap-1.5 rounded-full bg-violet-100 px-3.5 py-2 text-xs font-extrabold text-violet-800 transition hover:bg-violet-600 hover:text-white">
+                        <Download className="h-3.5 w-3.5" /> PDF Receipt
+                      </button>
+                    ) : (
+                      <span className="text-xs font-bold text-[#6b5f96]">Receipt after payment</span>
+                    )}
                   </td>
                 </tr>
               );

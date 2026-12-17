@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Spinner, StatusPill } from "@/components/ui";
-import { api, fmtDate, taka } from "@/lib/api";
+import { api, fmtDate, fmtTime, taka } from "@/lib/api";
 import { downloadReceipt } from "@/lib/receipt";
 import type { Payment } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
@@ -30,20 +30,57 @@ function Success() {
   const { user } = useAuth();
   const transactionId = params.get("transactionId") || params.get("tran_id") || "";
   const [payment, setPayment] = useState<Payment | null>(null);
+  const [state, setState] = useState<"loading" | "paid" | "unverified">("loading");
 
   useEffect(() => {
-    if (!transactionId) return;
+    if (!transactionId) { setState("unverified"); return; }
     // API returns { transaction, appointment } — merge into one Payment.
     api<{ transaction?: Payment; payment?: Payment; appointment?: Payment["appointment"] }>(
       `/api/payments/${transactionId}`
     )
-      .then((d) =>
-        setPayment({ ...(d.transaction || d.payment || (d as Payment)), appointment: d.appointment } as Payment)
-      )
-      .catch(() => {});
+      .then((d) => {
+        const merged = { ...(d.transaction || d.payment || (d as Payment)), appointment: d.appointment } as Payment;
+        setPayment(merged);
+        setState(merged.status === "Paid" ? "paid" : "unverified");
+      })
+      .catch(() => setState("unverified"));
   }, [transactionId]);
 
   const a = payment?.appointment;
+  if (state === "loading") {
+    return (
+      <main>
+        <Navbar />
+        <div className="pt-36"><Spinner label="Verifying your payment…" /></div>
+        <Footer />
+      </main>
+    );
+  }
+  if (state !== "paid") {
+    return (
+      <main>
+        <Navbar />
+        <section className="relative overflow-hidden pb-24 pt-36">
+          <div className="relative mx-auto max-w-2xl px-4 sm:px-6">
+            <div className="card-shadow rounded-[2.5rem] bg-white p-10 text-center ring-1 ring-violet-100">
+              <h1 className="font-display text-3xl font-extrabold text-[#171233]">Payment not verified yet</h1>
+              <p className="mx-auto mt-3 max-w-md font-medium text-[#554a7d]">
+                We could not confirm a completed payment for this transaction
+                {payment?.status ? ` (current status: ${payment.status})` : ""}. If you just paid,
+                give it a moment and check Payment History — your appointment is only
+                confirmed once the payment shows as Paid there.
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Link href="/dashboard/patient/payment-history" className="grad-btn rounded-full px-6 py-3.5 text-sm font-extrabold text-white">Check Payment History</Link>
+                <Link href="/find-specialists" className="rounded-full bg-violet-50 px-6 py-3.5 text-sm font-extrabold text-violet-800 ring-1 ring-violet-200">Find Specialists</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
   const receipt = () => {
     downloadReceipt({ appointment: a, payment, transactionId, patientName: user?.name });
     toast.success("Your PDF receipt is downloading.");
@@ -89,7 +126,7 @@ function Success() {
                   { label: "Transaction ID", value: transactionId || payment?.transactionId || "—" },
                   ...(a?.bookingRef ? [{ label: "Booking reference", value: a.bookingRef }] : []),
                   ...(a?.doctorName ? [{ label: "Doctor", value: `${a.doctorName}${a.department ? ` · ${a.department}` : ""}` }] : []),
-                  ...(a?.date ? [{ label: "Appointment", value: `${fmtDate(a.date)} · ${a.startTime} (${a.mode})` }] : []),
+                  ...(a?.date ? [{ label: "Appointment", value: `${fmtDate(a.date)} · ${fmtTime(a.startTime)} (${a.mode})` }] : []),
                   ...(payment?.amount ? [{ label: "Amount paid", value: taka(payment.amount) }] : []),
                 ].map((r) => (
                   <div key={r.label} className="flex items-center justify-between gap-4 rounded-2xl bg-violet-50 px-4.5 py-3.5">
@@ -99,7 +136,7 @@ function Success() {
                 ))}
                 <div className="flex items-center justify-between gap-4 rounded-2xl bg-violet-50 px-4.5 py-3.5">
                   <span className="text-[13px] font-extrabold uppercase tracking-wide text-[#6b5f96]">Payment status</span>
-                  <StatusPill status="Paid" />
+                  <StatusPill status={payment?.status || "Paid"} />
                 </div>
               </div>
               <div className="mt-8 grid gap-3 sm:grid-cols-2">

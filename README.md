@@ -1,6 +1,6 @@
 # CareNova — Smart Care. Better Health.
 
-**CareNova** is a next-generation telehealth & specialist care booking platform for Bangladesh. Patients find BMDC-verified specialists by department, city and fee, get AI symptom triage in Bangla & English, book real-time online or in-person slots, and pay securely through SSLCommerz (bKash, Nagad, Rocket, cards). Doctors manage schedules, patient queues, digital prescriptions and earnings analytics. Admins verify doctors, manage users/departments, and audit every transaction.
+**CareNova** is a next-generation telehealth & specialist care booking platform for Bangladesh. Patients find BMDC-verified specialists by department, city and fee, get AI symptom triage in Bangla & English, book real-time online or in-person slots, and pay online (bKash, Nagad, Rocket, cards). Doctors manage schedules, patient queues, digital prescriptions and earnings analytics. Admins verify doctors, manage users/departments, and audit every transaction.
 
 - **Live site:** https://carenova-client.vercel.app/
 - **Client repo:** https://github.com/Sabbirromanbai/carenova-client
@@ -21,9 +21,9 @@ The login page also has one-tap **Quick Demo Credentials** buttons for the Patie
 - **Find Specialists** — compound search (name/specialty), department, city, min/max fee filters, sorting (rating, fee, experience) and pagination
 - **Doctor profiles & booking** — BMDC number, fee, date-grouped slot picker with Available/Booked states, symptoms + medical history, slot-collision protection
 - **AI Health Assistant (Nova AI)** — Bangla & English symptom triage, recommended department, urgency level, suggested verified doctors, safety disclaimer
-- **Payments** — SSLCommerz sandbox checkout (bKash/Nagad/Rocket/card), success/fail/cancel pages, transaction IDs, **downloadable PDF receipts** with fee breakdown
+- **Payments** — SSLCommerz gateway integration (sandbox/live via server env) with a clearly-labelled demo checkout fallback when gateway credentials are not configured (bKash/Nagad/Rocket/card UI, validated inputs, no real money in demo mode), success/fail/cancel pages, transaction IDs, **downloadable PDF receipts** for paid transactions
 - **Patient dashboard** — overview, my appointments (Pay now, Join online visit, cancel, view prescription), payment history, saved specialists (wishlist)
-- **Doctor (Operator) dashboard** — schedule & slot CRUD with collision errors, patient queue with symptoms/history, status flow Pending → In-Progress → Completed, digital prescriptions, analytics & earnings charts (MongoDB aggregation)
+- **Doctor (Operator) dashboard** — schedule & slot CRUD with collision errors, patient queue with symptoms/history, status flow Confirmed (paid) → In-Progress → Completed, attendance marking, downloadable consultation notes, digital prescriptions, analytics & earnings charts (MongoDB aggregation)
 - **Admin dashboard** — platform analytics, doctor verification (approve/reject/badge/suspend/reactivate), user role & status management, departments CRUD, all bookings, transaction audit
 - **Auth** — JWT with role-based route guards; sessions persist across refresh; password rules validated; Google sign-in (needs `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the client and the same `GOOGLE_CLIENT_ID` on the server)
 - **Profile photo upload** — register/profile pages upload photos to **ImgBB** through the server (`POST /api/upload/image`, key stays server-side), with live preview, or paste an image URL instead
@@ -31,8 +31,8 @@ The login page also has one-tap **Quick Demo Credentials** buttons for the Patie
 
 ## Tech stack
 
-- **Frontend:** Next.js 15 (App Router, TypeScript), Tailwind CSS v4, Framer Motion, Lucide icons, Sonner toasts, React Three Fiber (hero), jsPDF (receipts)
-- **Backend:** Node.js + Express + MongoDB (Mongoose), JWT auth, SSLCommerz sandbox, AI triage endpoint — see server repo
+- **Frontend:** Next.js 15 (App Router, TypeScript), Tailwind CSS v4, Framer Motion, Lucide icons, Sonner toasts, jsPDF (receipts)
+- **Backend:** Node.js + Express + MongoDB (Mongoose), JWT auth, SSLCommerz gateway (demo checkout fallback), AI triage endpoint — see server repo
 
 ## Local setup
 
@@ -70,3 +70,9 @@ npm run start
 | Nova AI Assistant | Patient Dashboard |
 | --- | --- |
 | ![Nova AI assistant](docs/screenshots/ai-assistant.png) | ![Patient dashboard](docs/screenshots/patient-dashboard.png) |
+
+## Known limitations
+
+- Live demo checkout runs in test/demo mode until SSLCommerz sandbox credentials are configured on the server; the gateway code path (init, success/fail/cancel callbacks, IPN, validation-API verification) is implemented.
+- The free-tier API host may cold-start (~1 minute) after idle; sample data with a clear badge is shown while it wakes.
+- Google sign-in needs the OAuth client IDs above; a brand-new Google account chooses Patient or Doctor role on first sign-in.

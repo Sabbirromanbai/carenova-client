@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, Stethoscope, UserRound } from "lucide-react";
@@ -19,12 +19,19 @@ const demo = [
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const safeNext = (() => {
+    const n = params.get("next") || "";
+    return n.startsWith("/") && !n.startsWith("//") ? n : "";
+  })();
+  useEffect(() => {
+    if (user) router.replace(safeNext || dashboardPath[user.role]);
+  }, [user, router, safeNext]);
   const doLogin = async (em: string, pw: string, key: string) => {
     if (!em.trim() || !pw) { toast.warning("Please enter your email and password."); return; }
     setBusy(key);
@@ -34,7 +41,7 @@ function LoginForm() {
       });
       login(data.token, data.user);
       toast.success(`Welcome back, ${data.user.name}!`);
-      router.push(params.get("next") || dashboardPath[data.user.role]);
+      router.push(safeNext || dashboardPath[data.user.role]);
     } catch (e) {
       toast.error(errMsg(e, "Login failed. Please check your credentials."));
     } finally { setBusy(null); }

@@ -10,7 +10,7 @@ import type { Doctor } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 import { doctorPhoto, prettySlot } from "@/lib/data";
 
-export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doctor; saved?: boolean }) {
+export default function DoctorCard({ doc, saved: savedInit = false, onUnsave }: { doc: Doctor; saved?: boolean; onUnsave?: (id: string) => void }) {
   const { user } = useAuth();
   const [saved, setSaved] = useState(savedInit);
   const [imgErr, setImgErr] = useState(false);
@@ -22,6 +22,7 @@ export default function DoctorCard({ doc, saved: savedInit = false }: { doc: Doc
     try {
       await api(`/api/wishlist/${doc._id}`, { method: next ? "POST" : "DELETE" });
       toast.success(next ? `${doc.name} saved to your specialists.` : `${doc.name} removed from saved specialists.`);
+      if (!next) onUnsave?.(doc._id);
     } catch (e) {
       setSaved(!next);
       toast.error(errMsg(e, "Could not update your wishlist."));

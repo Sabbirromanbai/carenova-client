@@ -28,9 +28,9 @@ const DISCLAIMER = "Nova AI provides triage guidance only and does not replace p
 /** Bangla script or Banglish => answer in Bangla; otherwise English. */
 function detectLang(raw: string): "en" | "bn" {
   if (/[\u0980-\u09FF]/.test(raw)) return "bn";
-  const m = ` ${raw.toLowerCase()} `;
+  const words = new Set(raw.toLowerCase().split(/[^a-z]+/).filter(Boolean));
   const banglish = ["amar", "amr", "betha", "byatha", "jor", "matha", "buke", "shash", "baccha", "kashi", "sordi", "pete", "hatu", "komor", "chulkani", "hocche", "hoche", "ache", "bomi", "durbol", "chokh", "gola", "paye"];
-  return banglish.some((w) => m.includes(w)) ? "bn" : "en";
+  return banglish.some((w) => words.has(w)) ? "bn" : "en";
 }
 
 const DEPT_BN: Record<string, string> = {
@@ -160,7 +160,7 @@ function AiAssistant() {
                         )}
                         {m.urgency && (
                           <span className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${["high", "emergency", "urgent"].includes(m.urgency.toLowerCase()) ? "bg-rose-100 text-rose-700" : m.urgency.toLowerCase() === "medium" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
-                            <AlertTriangle className="h-3.5 w-3.5" /> {m.lang === "bn" ? "জরুরিতা" : "Urgency"}: {m.urgency}
+                            <AlertTriangle className="h-3.5 w-3.5" /> {m.lang === "bn" ? "জরুরিতা" : "Urgency"}: {m.urgency.charAt(0).toUpperCase() + m.urgency.slice(1).toLowerCase()}
                           </span>
                         )}
                       </div>

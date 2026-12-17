@@ -19,6 +19,7 @@ export interface Doctor {
   department: string;
   specialty?: string;
   bmdc?: string;
+  licenseDocUrl?: string;
   fee: number;
   clinic: string;
   city: string;
@@ -73,6 +74,7 @@ export interface Appointment {
   status: "Pending" | "Confirmed" | "In-Progress" | "Completed" | "Cancelled" | string;
   paymentStatus: "Paid" | "Unpaid" | string;
   symptoms?: string;
+  attendance?: string;
   history?: string;
   prescription?: Prescription;
   createdAt?: string;

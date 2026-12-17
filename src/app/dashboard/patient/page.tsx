@@ -5,7 +5,7 @@ import { ArrowRight, CalendarCheck2, CalendarClock, Heart, ReceiptText, Search, 
 import { toast } from "sonner";
 import { Panel, StatCard, listFrom } from "@/components/Dash";
 import { EmptyState, Spinner, StatusPill } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, taka, fmtTime} from "@/lib/api";
 import type { Appointment, Doctor, Payment } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 
@@ -73,7 +73,7 @@ export default function PatientOverview() {
                       <span className="rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><CalendarClock className="h-5 w-5" /></span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-extrabold text-[#171233]">{a.doctorName || "Specialist"} <span className="font-bold text-[#6b5f96]">· {a.department}</span></div>
-                        <div className="text-sm font-semibold text-[#6b5f96]">{fmtDate(a.date)} · {a.startTime} · {a.mode}</div>
+                        <div className="text-sm font-semibold text-[#6b5f96]">{fmtDate(a.date)} · {fmtTime(a.startTime)} · {a.mode}</div>
                       </div>
                       <StatusPill status={a.status} />
                       <StatusPill status={a.paymentStatus} />

@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal, Stethoscope } from "lucide-react";
@@ -11,11 +11,11 @@ import { EmptyState, PageHero, SkeletonCards, Spinner, inputCls, labelCls } from
 import { api } from "@/lib/api";
 import { cities, demoDoctors } from "@/lib/data";
 import type { Doctor } from "@/lib/types";
+import { useDepartmentNames } from "@/lib/departments";
 
-const deptNames = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Orthopedics", "General Medicine"];
 const PAGE_SIZE = 9;
 
-interface Filters { search: string; department: string; city: string; minFee: string; maxFee: string; sort: string }
+interface Filters { search: string; department: string; city: string; minFee: string; maxFee: string; sort: string; mode: string }
 
 function localFilter(f: Filters, page: number): { doctors: Doctor[]; total: number; pages: number } {
   let list = demoDoctors.filter((d) =>
@@ -40,7 +40,7 @@ function FindSpecialists() {
     search: params.get("search") || "",
     department: params.get("department") || "",
     city: params.get("city") || "",
-    minFee: "", maxFee: "", sort: "rating",
+    minFee: "", maxFee: "", sort: "rating", mode: params.get("mode") || "",
   });
   const [page, setPage] = useState(1);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -48,8 +48,12 @@ function FindSpecialists() {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [isDemo, setIsDemo] = useState(false);
+  const deptNames = useDepartmentNames();
+  const requestId = useRef(0);
 
   const load = useCallback(async (f: Filters, p: number) => {
+    const myId = ++requestId.current;
     setLoading(true);
     const q = new URLSearchParams({ page: String(p), limit: String(PAGE_SIZE), sort: f.sort });
     if (f.search) q.set("search", f.search);
@@ -57,20 +61,28 @@ function FindSpecialists() {
     if (f.city) q.set("city", f.city);
     if (f.minFee) q.set("minFee", f.minFee);
     if (f.maxFee) q.set("maxFee", f.maxFee);
+    if (f.mode) q.set("mode", f.mode);
     try {
       const data = await api<{ doctors: Doctor[]; total: number; pages: number }>(`/api/doctors?${q}`, { auth: false });
+      if (requestId.current !== myId) return;
+      setIsDemo(false);
       setDoctors(data.doctors || []);
       setTotal(data.total ?? data.doctors?.length ?? 0);
       setPages(data.pages || 1);
     } catch {
+      if (requestId.current !== myId) return;
+      setIsDemo(true);
       const local = localFilter(f, p);
       setDoctors(local.doctors); setTotal(local.total); setPages(local.pages);
     } finally {
-      setLoading(false);
+      if (requestId.current === myId) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { load(filters, page); }, [filters, page, load]);
+  useEffect(() => {
+    const t = setTimeout(() => load(filters, page), 300); // debounce typing
+    return () => clearTimeout(t);
+  }, [filters, page, load]);
 
   useEffect(() => {
     if (localStorage.getItem("carenova_token")) {
@@ -81,7 +93,7 @@ function FindSpecialists() {
   }, []);
 
   const set = (patch: Partial<Filters>) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
-  const reset = () => { setFilters({ search: "", department: "", city: "", minFee: "", maxFee: "", sort: "rating" }); setPage(1); };
+  const reset = () => { setFilters({ search: "", department: "", city: "", minFee: "", maxFee: "", sort: "rating", mode: "" }); setPage(1); };
 
   return (
     <main>
@@ -103,7 +115,7 @@ function FindSpecialists() {
                 <RotateCcw className="h-3.5 w-3.5 transition duration-500 group-hover:-rotate-180" /> Reset
               </button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-7">
               <div className="sm:col-span-2">
                 <label className={labelCls}>Search doctor / specialty</label>
                 <div className="relative">
@@ -136,6 +148,14 @@ function FindSpecialists() {
                 </div>
               </div>
               <div>
+                <label className={labelCls}>Mode</label>
+                <select value={filters.mode} onChange={(e) => set({ mode: e.target.value })} className={inputCls}>
+                  <option value="">Online + Visit</option>
+                  <option value="Online">Online only</option>
+                  <option value="In-Person">In-person only</option>
+                </select>
+              </div>
+              <div>
                 <label className={labelCls}>Sort by</label>
                 <select value={filters.sort} onChange={(e) => set({ sort: e.target.value })} className={inputCls}>
                   <option value="rating">Top rated</option>
@@ -155,6 +175,16 @@ function FindSpecialists() {
             {filters.city && <> · <span className="text-violet-700">{filters.city}</span></>}
           </p>
           <p className="hidden text-sm font-bold text-[#6b5f96] sm:block">Page {page} of {pages}</p>
+        </div>
+        {filters.minFee && filters.maxFee && Number(filters.minFee) > Number(filters.maxFee) && (
+          <p className="mt-2 text-sm font-bold text-rose-600">Min fee is higher than max fee — please adjust the range.</p>
+        )}
+        {isDemo && !loading && (
+          <p className="mt-3 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
+            Showing sample specialists while the server wakes up — booking opens when live data loads.
+          </p>
+        )}
+        <div className="hidden">
         </div>
 
         {loading ? (

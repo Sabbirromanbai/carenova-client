@@ -18,10 +18,11 @@ const tints = ["from-rose-500 to-pink-500", "from-violet-600 to-purple-500", "fr
 export default function ClinicsDepartments() {
   const [departments, setDepartments] = useState<Department[]>(demoDepartments);
   const [imgErr, setImgErr] = useState<Record<string, boolean>>({});
+  const [isDemo, setIsDemo] = useState(true);
 
   useEffect(() => {
     api<{ departments: Department[] }>("/api/departments", { auth: false })
-      .then((d) => { if (d.departments?.length) setDepartments(d.departments); })
+      .then((d) => { if (d.departments?.length) { setDepartments(d.departments); setIsDemo(false); } })
       .catch(() => {});
   }, []);
 
@@ -35,6 +36,11 @@ export default function ClinicsDepartments() {
       />
 
       <section className="relative mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+        {isDemo && (
+          <p className="mb-5 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
+            Showing sample departments while the server wakes up — live counts load automatically.
+          </p>
+        )}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {departments.map((d, i) => {
             const Icon = icons[d.icon || ""] || Stethoscope;

@@ -13,7 +13,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import { EmptyState, Spinner, StatusPill, inputCls, labelCls } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, fmtTime, taka } from "@/lib/api";
 import { demoDoctors, demoSlots, doctorPhoto } from "@/lib/data";
 import type { Appointment, Doctor, Slot } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
@@ -33,6 +33,8 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
   const [saved, setSaved] = useState(false);
   const [imgErr, setImgErr] = useState(false);
   const [rating, setRating] = useState(5);
+  const [isDemo, setIsDemo] = useState(false);
+  const [reservedId, setReservedId] = useState<string | null>(null);
   const [comment, setComment] = useState("");
 
   useEffect(() => {
@@ -44,11 +46,19 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
         setSlots(s.slots || []);
       } catch {
         const demo = demoDoctors.find((x) => x._id === id);
-        if (demo) { setDoctor(demo); setSlots(demoSlots(demo)); }
+        if (demo) { setDoctor(demo); setSlots(demoSlots(demo)); setIsDemo(true); }
         else setNotFound(true);
       } finally { setLoading(false); }
     })();
   }, [id]);
+
+  useEffect(() => {
+    if (user?.role === "patient") {
+      api<{ doctors: Doctor[] }>("/api/wishlist")
+        .then((d) => setSaved((d.doctors || []).some((x) => x._id === id)))
+        .catch(() => {});
+    }
+  }, [user, id]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, Slot[]>();
@@ -61,7 +71,9 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
 
   const toggleSave = async () => {
     if (!doctor) return;
-    if (!user) { toast.info("Please login to save this specialist."); router.push("/login"); return; }
+    if (!user) { toast.info("Please login to save this specialist."); router.push(`/login?next=/doctors/${id}`); return; }
+    if (user.role !== "patient") { toast.info("Saved specialists are available on patient accounts."); return; }
+    if (isDemo) { toast.info("Sample profile — live saving opens when the server responds."); return; }
     const next = !saved; setSaved(next);
     try {
       await api(`/api/wishlist/${doctor._id}`, { method: next ? "POST" : "DELETE" });
@@ -73,21 +85,34 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
     if (!doctor) return;
     if (!user) {
       toast.info("Please login first to book this appointment.");
-      router.push("/login");
+      router.push(`/login?next=/doctors/${id}`);
+      return;
+    }
+    if (user.role !== "patient") {
+      toast.info("Appointments can be booked from a patient account.");
+      return;
+    }
+    if (isDemo) {
+      toast.info("Sample profile while the server wakes up — please retry in a moment to book.");
       return;
     }
     if (!selected) { toast.warning("Please pick an available slot first."); return; }
     if (!symptoms.trim()) { toast.warning("Please briefly describe your symptoms for the doctor."); return; }
     setBooking(true);
     try {
-      const { appointment } = await api<{ appointment: Appointment }>("/api/appointments", {
-        method: "POST",
-        body: { doctorId: doctor._id, slotId: selected._id, symptoms: symptoms.trim(), history: history.trim() },
-      });
-      toast.success(`Slot reserved! Booking ${appointment.bookingRef || ""} — redirecting to secure payment…`);
+      let appointmentId = reservedId;
+      if (!appointmentId) {
+        const { appointment } = await api<{ appointment: Appointment }>("/api/appointments", {
+          method: "POST",
+          body: { doctorId: doctor._id, slotId: selected._id, symptoms: symptoms.trim(), history: history.trim() },
+        });
+        appointmentId = appointment._id;
+        setReservedId(appointmentId);
+        toast.success(`Slot reserved! Booking ${appointment.bookingRef || ""} — redirecting to secure payment…`);
+      }
       const pay = await api<{ gatewayUrl: string }>("/api/payments/init", {
         method: "POST",
-        body: { appointmentId: appointment._id },
+        body: { appointmentId },
       });
       if (pay.gatewayUrl.startsWith("http")) window.location.href = pay.gatewayUrl;
       else router.push(pay.gatewayUrl);
@@ -99,7 +124,8 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
 
   const submitReview = async () => {
     if (!doctor) return;
-    if (!user) { toast.info("Please login to write a review."); router.push("/login"); return; }
+    if (!user) { toast.info("Please login to write a review."); router.push(`/login?next=/doctors/${id}`); return; }
+    if (user.role !== "patient") { toast.info("Reviews are written from patient accounts after a completed consultation."); return; }
     if (!comment.trim()) { toast.warning("Please write a short review first."); return; }
     try {
       await api("/api/reviews", { method: "POST", body: { doctorId: doctor._id, rating, comment: comment.trim() } });
@@ -134,6 +160,11 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
           <Link href="/find-specialists" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-extrabold text-violet-800 shadow-sm ring-1 ring-violet-200 transition hover:ring-violet-500">
             <ArrowLeft className="h-4 w-4" /> All specialists
           </Link>
+          {isDemo && (
+            <p className="mt-4 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
+              Sample profile while the server wakes up — booking opens when live data loads.
+            </p>
+          )}
 
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_420px]">
             {/* Profile */}
@@ -246,7 +277,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                                 : booked
                                   ? "cursor-not-allowed bg-rose-50 text-rose-400 ring-rose-100"
                                   : "bg-violet-50 text-violet-900 ring-violet-200 hover:bg-white hover:ring-violet-500"}`}>
-                              <span className="block text-sm font-extrabold">{s.startTime}</span>
+                              <span className="block text-sm font-extrabold">{fmtTime(s.startTime)}</span>
                               <span className={`mt-0.5 flex items-center gap-1 text-[11px] font-bold ${active ? "text-violet-100" : booked ? "text-rose-400" : "text-[#6b5f96]"}`}>
                                 <MonitorSmartphone className="h-3 w-3" /> {s.mode} · {isPast ? "Passed" : booked ? "Booked" : "Available"}
                               </span>
@@ -260,7 +291,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                 <div className="space-y-4 border-t border-violet-100 px-6 py-5">
                   {selected && (
                     <motion.div key={selected._id} initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 24 }} className="flex items-center justify-between rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200">
-                      <span className="text-sm font-extrabold text-emerald-800">{fmtDate(selected.date)} · {selected.startTime}</span>
+                      <span className="text-sm font-extrabold text-emerald-800">{fmtDate(selected.date)} · {fmtTime(selected.startTime)}</span>
                       <StatusPill status="Available" />
                     </motion.div>
                   )}

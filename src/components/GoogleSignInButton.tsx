@@ -8,11 +8,11 @@ import ImageUpload from "@/components/ImageUpload";
 import { inputCls, labelCls } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
 import { cities } from "@/lib/data";
+import { useDepartmentNames } from "@/lib/departments";
 import { dashboardPath, type User } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
-const deptNames = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Orthopedics", "General Medicine"];
 
 interface GoogleCredentialResponse { credential?: string }
 interface GoogleAccountsId {
@@ -65,6 +65,7 @@ export default function GoogleSignInButton({ next }: { next?: string | null }) {
   const router = useRouter();
   const { login } = useAuth();
   const hostRef = useRef<HTMLDivElement>(null);
+  const deptNames = useDepartmentNames();
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [pending, setPending] = useState<PendingSignup | null>(null);

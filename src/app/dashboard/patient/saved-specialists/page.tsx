@@ -41,7 +41,7 @@ export default function SavedSpecialists() {
         <div className="list-stagger grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {doctors.map((doc, i) => (
             <motion.div key={doc._id} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: (i % 3) * 0.07 }} className="h-full">
-              <DoctorCard doc={doc} saved />
+              <DoctorCard doc={doc} saved onUnsave={(id) => setDoctors((d) => d.filter((x) => x._id !== id))} />
             </motion.div>
           ))}
         </div>

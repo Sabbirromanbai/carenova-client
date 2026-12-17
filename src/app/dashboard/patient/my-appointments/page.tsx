@@ -6,7 +6,7 @@ import { CalendarClock, CreditCard, FileText, Search, Video, XCircle } from "luc
 import { toast } from "sonner";
 import { Panel, TableWrap, listFrom, tdCls } from "@/components/Dash";
 import { ConfirmModal, EmptyState, Modal, Spinner, StatusPill } from "@/components/ui";
-import { api, errMsg, fmtDate, taka } from "@/lib/api";
+import { api, errMsg, fmtDate, taka, fmtTime} from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 
 export default function MyAppointments() {
@@ -80,14 +80,14 @@ export default function MyAppointments() {
                   <div className="font-extrabold text-[#171233]">{a.doctorName || "Specialist"}</div>
                   <div className="text-xs font-bold text-[#6b5f96]">{a.department}{a.bookingRef ? ` · ${a.bookingRef}` : ""}</div>
                 </td>
-                <td className={tdCls}>{fmtDate(a.date)}<div className="text-xs font-bold text-[#6b5f96]">{a.startTime}{a.endTime ? ` – ${a.endTime}` : ""}</div></td>
+                <td className={tdCls}>{fmtDate(a.date)}<div className="text-xs font-bold text-[#6b5f96]">{fmtTime(a.startTime)}{a.endTime ? ` – ${fmtTime(a.endTime)}` : ""}</div></td>
                 <td className={tdCls}>{a.mode}</td>
                 <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(a.fee)}</td>
                 <td className={tdCls}><StatusPill status={a.status} /></td>
                 <td className={tdCls}><StatusPill status={a.paymentStatus} /></td>
                 <td className={tdCls}>
                   <div className="flex flex-wrap gap-1.5">
-                    {a.paymentStatus === "Unpaid" && a.status !== "Cancelled" && (
+                    {a.paymentStatus === "Unpaid" && a.status === "Pending" && (
                       <button disabled={busy} onClick={() => payNow(a)} className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:-translate-y-0.5 disabled:opacity-60">
                         <CreditCard className="h-3.5 w-3.5" /> Pay now
                       </button>
@@ -118,7 +118,7 @@ export default function MyAppointments() {
       <ConfirmModal
         open={!!cancelTarget} onClose={() => setCancelTarget(null)} onConfirm={cancel} busy={busy}
         title="Cancel this appointment?"
-        message={cancelTarget ? `Your ${cancelTarget.mode} appointment with ${cancelTarget.doctorName || "the doctor"} on ${fmtDate(cancelTarget.date)} at ${cancelTarget.startTime} will be cancelled and the slot released for other patients.` : ""}
+        message={cancelTarget ? `Your ${cancelTarget.mode} appointment with ${cancelTarget.doctorName || "the doctor"} on ${fmtDate(cancelTarget.date)} at ${fmtTime(cancelTarget.startTime)} will be cancelled and the slot released for other patients.` : ""}
         confirmLabel="Yes, cancel appointment"
       />
 
@@ -127,7 +127,7 @@ export default function MyAppointments() {
           <div className="list-stagger space-y-4">
             <div className="rounded-3xl bg-violet-50 px-5 py-4">
               <div className="font-extrabold text-[#171233]">{rxTarget.doctorName} · {rxTarget.department}</div>
-              <div className="text-sm font-semibold text-[#6b5f96]">{fmtDate(rxTarget.date)} · {rxTarget.startTime}{rxTarget.bookingRef ? ` · ${rxTarget.bookingRef}` : ""}</div>
+              <div className="text-sm font-semibold text-[#6b5f96]">{fmtDate(rxTarget.date)} · {fmtTime(rxTarget.startTime)}{rxTarget.bookingRef ? ` · ${rxTarget.bookingRef}` : ""}</div>
             </div>
             {[
               { label: "Diagnosis", value: rxTarget.prescription?.diagnosis },
@@ -151,14 +151,13 @@ export default function MyAppointments() {
           <div className="text-center">
             <span className="mx-auto inline-flex rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 p-5 text-white shadow-lg"><Video className="h-10 w-10" /></span>
             <h3 className="font-display mt-5 text-xl font-extrabold text-[#171233]">{joinTarget.doctorName}</h3>
-            <p className="mt-1.5 font-medium text-[#554a7d]">{fmtDate(joinTarget.date)} · {joinTarget.startTime} · Online video consultation</p>
+            <p className="mt-1.5 font-medium text-[#554a7d]">{fmtDate(joinTarget.date)} · {fmtTime(joinTarget.startTime)} · Online video consultation</p>
             <p className="mx-auto mt-4 max-w-sm rounded-3xl bg-violet-50 px-5 py-4 text-sm font-semibold leading-relaxed text-[#554a7d]">
               Your consultation room opens at the scheduled time. Please keep your reports and previous prescriptions ready, and sit in a quiet, well-lit place.
             </p>
-            <button onClick={() => { toast.success("Connecting you to the consultation room…"); setJoinTarget(null); }}
-              className="grad-btn mt-6 w-full rounded-full py-4 text-sm font-extrabold text-white">
-              Join consultation room
-            </button>
+            <p className="mt-6 rounded-full bg-violet-50 px-5 py-4 text-sm font-extrabold text-violet-800 ring-1 ring-violet-200">
+              Your doctor will start the video room at {fmtTime(joinTarget.startTime)} — keep this page open.
+            </p>
           </div>
         )}
       </Modal>

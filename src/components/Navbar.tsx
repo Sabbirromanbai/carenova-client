@@ -26,7 +26,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -81,7 +81,9 @@ export default function Navbar() {
         </div>
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
-          {user ? (
+          {loading && !user ? (
+            <span className="hidden h-10 w-28 animate-pulse rounded-full bg-white/70 ring-1 ring-violet-100 sm:block" aria-hidden />
+          ) : user ? (
             <div className="relative" ref={menuRef}>
               <button onClick={() => setMenu(!menu)} className="flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-1.5 pr-3 shadow-sm ring-1 ring-violet-200 transition hover:ring-violet-400">
                 <Avatar name={user.name} image={user.image} size="h-9 w-9 text-xs" />

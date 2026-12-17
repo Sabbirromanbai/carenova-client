@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Counter } from "./Reveal";
 import { INTRO_OFFSET, introWillPlay } from "@/lib/intro";
+import { cities } from "@/lib/data";
 
 const chips = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Dhaka", "Chattogram"];
 let introOffset = 0;
@@ -17,10 +18,12 @@ export default function Hero() {
   introOffset = introWillPlay() ? INTRO_OFFSET : 0;
   const [specialty, setSpecialty] = useState("");
   const [city, setCity] = useState("");
-  const search = (q: string, c: string) => {
+  const [mode, setMode] = useState("");
+  const search = (q: string, c: string, m = mode) => {
     const params = new URLSearchParams();
     if (q.trim()) params.set("search", q.trim());
     if (c.trim()) params.set("city", c.trim());
+    if (m) params.set("mode", m);
     router.push(`/find-specialists${params.toString() ? `?${params}` : ""}`);
   };
   return (
@@ -46,7 +49,7 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p {...fade(0.25)} className="mt-5 max-w-xl text-[17px] leading-relaxed text-[#554a7d]">
-            Find BMDC-verified doctors by department, city and fee. Pick a real-time slot, pay securely with SSLCommerz, and meet in-person or online — guided by our AI health assistant.
+            Find BMDC-verified doctors by department, city and fee. Pick a real-time slot, pay securely online, and meet in-person or online — guided by our AI health assistant.
           </motion.p>
 
           <motion.form {...fade(0.35)} onSubmit={(e) => { e.preventDefault(); search(specialty, city); }}
@@ -57,12 +60,15 @@ export default function Hero() {
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3 ring-1 ring-transparent transition focus-within:bg-violet-50 focus-within:ring-violet-400">
               <MapPin className="h-5 w-5 shrink-0 text-pink-500" />
-              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-[#8a7fb5]" />
+              <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="w-full min-w-0 appearance-none bg-transparent text-sm font-semibold outline-none">
+                <option value="">City</option>
+                {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
             </label>
             <label className="flex items-center gap-2.5 rounded-full px-4 py-3 ring-1 ring-transparent transition focus-within:bg-violet-50 focus-within:ring-violet-400">
               <MonitorSmartphone className="h-5 w-5 shrink-0 text-cyan-600" />
-              <select className="w-full min-w-0 bg-transparent appearance-none pr-4 text-[13px] font-semibold outline-none" defaultValue="Online+Visit">
-                <option>Online+Visit</option><option>Online only</option><option>In-person only</option>
+              <select value={mode} onChange={(e) => setMode(e.target.value)} aria-label="Consultation mode" className="w-full min-w-0 bg-transparent appearance-none pr-4 text-[13px] font-semibold outline-none">
+                <option value="">Online+Visit</option><option value="Online">Online only</option><option value="In-Person">In-person only</option>
               </select>
             </label>
             <button className="grad-btn flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold text-white">

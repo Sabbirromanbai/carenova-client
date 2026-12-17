@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Reveal from "./Reveal";
 import { departments, doctors as demoFeatured, testimonials } from "@/lib/data";
-import { api } from "@/lib/api";
+import { api, fmtSlotLabel } from "@/lib/api";
 
 const icons: Record<string, React.ElementType> = { HeartPulse, Brain, Baby, Sparkles, Bone, Stethoscope };
 
@@ -32,6 +32,16 @@ export function Marquee() {
 
 export function Departments() {
   const router = useRouter();
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    api<{ departments: { name: string; doctorCount: number }[] }>("/api/departments", { auth: false })
+      .then((d) => {
+        const map: Record<string, number> = {};
+        (d.departments || []).forEach((x) => { map[x.name] = x.doctorCount; });
+        setCounts(map);
+      })
+      .catch(() => {});
+  }, []);
   return (
     <section id="departments" className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -55,7 +65,7 @@ export function Departments() {
                 <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${d.tint} opacity-15 blur-2xl transition group-hover:opacity-35`} />
                 <div className="relative flex items-start justify-between">
                   <span className={`icon-pop rounded-3xl bg-gradient-to-br ${d.tint} p-4 text-white shadow-lg`}><Icon className="h-7 w-7" /></span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${dark ? "bg-white/20 text-white" : d.soft}`}>{d.doctors} Doctors</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${dark ? "bg-white/20 text-white" : d.soft}`}>{counts ? (counts[d.name] ?? 0) : d.doctors} Doctors</span>
                 </div>
                 <h3 className="font-display relative mt-6 text-2xl font-extrabold">{d.name}</h3>
                 <p className={`relative mt-2 min-h-[3rem] text-[15px] leading-relaxed ${dark ? "text-violet-100" : "text-[#554a7d]"}`}>{d.desc}</p>
@@ -69,9 +79,10 @@ export function Departments() {
   );
 }
 
-interface FeaturedDoc { id: string; name: string; dept: string; clinic: string; city: string; fee: number; rating: number; reviews: number; exp: number; slot: string; photo: string }
+interface FeaturedDoc { id: string; name: string; dept: string; clinic: string; city: string; fee: number; rating: number; reviews: number; exp: number; slot: string; photo: string; verified?: boolean }
 export function Doctors() {
-  const [doctors, setDoctors] = useState<FeaturedDoc[]>(demoFeatured.map((d, i) => ({ ...d, id: `demo-${i + 1}` })));
+  const [doctors, setDoctors] = useState<FeaturedDoc[]>(demoFeatured.map((d, i) => ({ ...d, id: `demo-${i + 1}`, verified: true })));
+  const [isDemo, setIsDemo] = useState(true);
   useEffect(() => {
     api<{ doctors: Record<string, unknown>[] }>("/api/doctors?sort=rating&limit=6", { auth: false })
       .then((data) => {
@@ -80,7 +91,9 @@ export function Doctors() {
             id: String(d._id), name: String(d.name), dept: String(d.department), clinic: String(d.clinic), city: String(d.city),
             fee: Number(d.fee), rating: Number(d.rating || 0), reviews: Number(d.reviews || 0), exp: Number(d.experience || 0),
             slot: String(d.nextSlot || "Slots available"), photo: String(d.image || demoFeatured[0].photo),
+            verified: Boolean(d.verified),
           })));
+          setIsDemo(false);
         }
       })
       .catch(() => {});
@@ -97,6 +110,11 @@ export function Doctors() {
           </Reveal>
           <Reveal delay={0.1}><Link href="/find-specialists" className="group flex items-center gap-2 rounded-full bg-[#1e1040] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-violet-800">View All Specialists <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link></Reveal>
         </div>
+        {isDemo && (
+          <p className="mt-6 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
+            Showing sample specialists while the server wakes up — live data loads automatically.
+          </p>
+        )}
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {doctors.map((doc, i) => (
@@ -107,7 +125,7 @@ export function Doctors() {
                   <Image src={doc.photo} alt={doc.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover object-top transition duration-700 group-hover:scale-110" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1e1040]/75 via-transparent to-transparent" />
                   <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-violet-800 backdrop-blur">{doc.dept}</span>
-                  <span className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-3 py-1 text-xs font-extrabold text-white"><BadgeCheck className="h-3.5 w-3.5" /> Verified</span>
+                  {doc.verified && <span className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-3 py-1 text-xs font-extrabold text-white"><BadgeCheck className="h-3.5 w-3.5" /> Verified</span>}
                   <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
                     <div>
                       <h3 className="font-display text-xl font-extrabold leading-tight">{doc.name}</h3>
@@ -121,7 +139,7 @@ export function Doctors() {
                     <span>{doc.exp} yrs experience</span><span>{doc.reviews} patient reviews</span>
                   </div>
                   <div className="mt-3 flex items-center gap-2 rounded-2xl bg-violet-50 px-3.5 py-2.5 text-[13px] font-extrabold text-violet-800">
-                    <span className="heartbeat-dot h-2 w-2 rounded-full bg-emerald-500" /> Next slot: {doc.slot}
+                    <span className="heartbeat-dot h-2 w-2 rounded-full bg-emerald-500" /> Next slot: {fmtSlotLabel(doc.slot)}
                   </div>
                   <div className="mt-auto flex items-end justify-between pt-5">
                     <div>

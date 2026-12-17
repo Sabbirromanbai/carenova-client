@@ -11,20 +11,21 @@ import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { inputCls, labelCls } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
 import { cities } from "@/lib/data";
+import { useDepartmentNames } from "@/lib/departments";
 import { dashboardPath, type User } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 
-const deptNames = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Orthopedics", "General Medicine"];
 
 export default function RegisterPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const deptNames = useDepartmentNames();
   const [role, setRole] = useState<"patient" | "operator">("patient");
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", password: "", phone: "", image: "",
-    department: "Cardiology", specialty: "", bmdc: "", fee: "", clinic: "", city: "Dhaka", experience: "",
+    department: "Cardiology", specialty: "", bmdc: "", licenseDocUrl: "", fee: "", clinic: "", city: "Dhaka", experience: "",
   });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -59,6 +60,7 @@ export default function RegisterPage() {
           department: form.department, specialty: form.specialty.trim(), bmdc: form.bmdc.trim(),
           fee: Number(form.fee), clinic: form.clinic.trim(), city: form.city,
           experience: Number(form.experience) || 0,
+          ...(form.licenseDocUrl.trim() ? { licenseDocUrl: form.licenseDocUrl.trim() } : {}),
         };
       }
       const data = await api<{ token: string; user: User }>("/api/auth/register", { method: "POST", auth: false, body });
@@ -174,8 +176,15 @@ export default function RegisterPage() {
                   </div>
                 </div>
               </div>
+              <div className="mt-4">
+                <ImageUpload
+                  value={form.licenseDocUrl}
+                  onChange={(url) => setForm((f) => ({ ...f, licenseDocUrl: url }))}
+                  label="BMDC license document photo (optional, speeds verification)"
+                />
+              </div>
               <p className="mt-3.5 text-xs font-semibold leading-relaxed text-[#6b5f96]">
-                Our admin team verifies your BMDC registration before your profile appears in search. You can set up slots right after registering.
+                Our admin team verifies your BMDC registration before your profile appears in search. Your slots open after admin approval.
               </p>
             </div>
           </motion.div>

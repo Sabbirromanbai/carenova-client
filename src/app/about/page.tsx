@@ -12,7 +12,7 @@ const values = [
   { icon: BadgeCheck, tint: "from-blue-600 to-cyan-500", title: "Trust first", desc: "Every specialist is BMDC-verified by a human admin before listing. Fees and reviews are public — always." },
   { icon: HeartPulse, tint: "from-rose-500 to-pink-500", title: "Patient-first care", desc: "From Bangla symptom triage to digital prescriptions, every feature starts with the patient's experience." },
   { icon: Sparkles, tint: "from-violet-600 to-purple-500", title: "Smart technology", desc: "AI triage, real-time slot locking and secure payments remove the friction between you and your doctor." },
-  { icon: ShieldCheck, tint: "from-emerald-500 to-teal-500", title: "Safety & privacy", desc: "Payments run through SSLCommerz; your health information stays in your account, visible only to your doctor." },
+  { icon: ShieldCheck, tint: "from-emerald-500 to-teal-500", title: "Safety & privacy", desc: "Payments are processed securely online; your health information stays in your account, visible only to your doctor." },
 ];
 
 export default function AboutPage() {
@@ -93,6 +93,23 @@ export default function AboutPage() {
             </div>
           </div>
         </Reveal>
+      </section>
+
+      <section className="relative mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            { title: "Medical Advisory Team", desc: "Senior specialists from Cardiology, Neurology and General Medicine review our triage guidance, verification standards and prescription safety rules." },
+            { title: "Partner Centers", desc: "CareNova specialists practice at partner hospitals and diagnostic centers across Dhaka, Chattogram, Sylhet, Khulna and Rajshahi — each clinic shown on the doctor profile." },
+            { title: "Clinical Standards", desc: "BMDC verification before listing, transparent fees, digital prescription records, and an emergency-first rule: red-flag symptoms are directed to 999 immediately." },
+          ].map((c, i) => (
+            <Reveal key={c.title} delay={i * 0.07} className="h-full">
+              <div className="card-shadow h-full rounded-[2rem] bg-white p-6">
+                <h3 className="font-display text-lg font-extrabold text-[#171233]">{c.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#554a7d]">{c.desc}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">

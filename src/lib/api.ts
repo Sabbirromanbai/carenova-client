@@ -22,16 +22,16 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
   // wakes (~30-60s). Retry safe GETs with backoff so users never see a false
   // "Server is unreachable" toast during wake-up.
   const method = opts.method || "GET";
-  const attempts = method === "GET" ? 4 : 1;
+  const attempts = method === "GET" ? 10 : 1;
   let res: Response | null = null;
   for (let attempt = 0; attempt < attempts; attempt++) {
-    if (attempt > 0) await new Promise((r) => setTimeout(r, [1500, 4000, 8000][attempt - 1]));
+    if (attempt > 0) await new Promise((r) => setTimeout(r, [2000,3000,5000,8000,10000,10000,10000,10000,10000][attempt - 1] ?? 10000));
     try {
       res = await fetch(`${API_URL}${path}`, {
         method,
         headers,
         body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 60000),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 25000),
       });
       if (![502, 503, 504].includes(res.status) || attempt === attempts - 1) break;
     } catch {

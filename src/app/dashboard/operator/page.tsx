@@ -10,7 +10,7 @@ import type { Appointment } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 
 interface Analytics {
-  totalRevenue?: number; totalAppointments?: number; completedAppointments?: number; averageRating?: number;
+  totalRevenue?: number; totalAppointments?: number; completedAppointments?: number; averageRating?: number; profilePending?: boolean;
 }
 
 export default function OperatorOverview() {
@@ -46,7 +46,10 @@ export default function OperatorOverview() {
         <p className="mt-1.5 font-medium text-[#554a7d]">Your practice at a glance — patients waiting, earnings and ratings.</p>
       </div>
 
-      {loading ? <Spinner label="Loading your practice dashboard…" /> : (
+      {!loading && stats.profilePending && (
+        <div className="rounded-3xl bg-amber-50 px-5 py-4 font-bold text-amber-800 ring-1 ring-amber-200">⏳ Your doctor profile is pending admin verification. Dashboard will fill up once approved — no action needed.</div>
+      )}
+      {loading ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{[0,1,2,3].map(i=><div key={i} className="h-32 animate-pulse rounded-3xl bg-violet-100/70" />)}</div> : (
         <>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard icon={<Wallet className="h-6 w-6" />} label="Total earnings" value={taka(stats.totalRevenue || 0)} sub="Paid consultations" tint="from-emerald-500 to-teal-500" />

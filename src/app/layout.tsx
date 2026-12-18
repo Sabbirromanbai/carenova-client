@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import BackToTop from "@/components/BackToTop";
+import NovaAiButton from "@/components/NovaAiButton";
 import IntroSplash from "@/components/IntroSplash";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400","600","700","800"] });
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${sora.variable} ${inter.variable} antialiased`}>
         <AuthProvider>{children}</AuthProvider>
+        <NovaAiButton />
         <BackToTop />
         <IntroSplash />
         <Toaster position="top-center" closeButton expand visibleToasts={4} toastOptions={{ duration: 4200 }} />

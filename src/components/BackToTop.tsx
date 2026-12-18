@@ -28,7 +28,7 @@ export default function BackToTop() {
           onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}
           aria-label="Back to top"
           style={{ position: "fixed" }}
-          className="grad-btn bottom-6 right-6 z-[60] rounded-full p-3.5 text-white shadow-[0_18px_38px_-12px_rgba(109,40,217,.75)]"
+          className="grad-btn bottom-24 right-6 z-[60] rounded-full p-3.5 text-white shadow-[0_18px_38px_-12px_rgba(109,40,217,.75)]"
         >
           <ArrowUp className="h-5 w-5" />
         </motion.button>

@@ -34,6 +34,11 @@ function Success() {
 
   useEffect(() => {
     if (!transactionId) { setState("unverified"); return; }
+    const sessionId = params.get("session_id");
+    const verify = sessionId
+      ? api(`/api/payments/stripe/verify?session_id=${encodeURIComponent(sessionId)}&transactionId=${encodeURIComponent(transactionId)}`).catch(() => null)
+      : Promise.resolve(null);
+    verify.then(() =>
     // API returns { transaction, appointment } — merge into one Payment.
     api<{ transaction?: Payment; payment?: Payment; appointment?: Payment["appointment"] }>(
       `/api/payments/${transactionId}`
@@ -43,7 +48,7 @@ function Success() {
         setPayment(merged);
         setState(merged.status === "Paid" ? "paid" : "unverified");
       })
-      .catch(() => setState("unverified"));
+      .catch(() => setState("unverified")));
   }, [transactionId]);
 
   const a = payment?.appointment;

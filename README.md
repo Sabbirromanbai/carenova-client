@@ -21,7 +21,7 @@ The login page also has one-tap **Quick Demo Credentials** buttons for the Patie
 - **Find Specialists** — compound search (name/specialty), department, city, min/max fee filters, sorting (rating, fee, experience) and pagination
 - **Doctor profiles & booking** — BMDC number, fee, date-grouped slot picker with Available/Booked states, symptoms + medical history, slot-collision protection
 - **AI Health Assistant (Nova AI)** — Bangla & English symptom triage, recommended department, urgency level, suggested verified doctors, safety disclaimer
-- **Payments** — SSLCommerz gateway integration (sandbox/live via server env) using the public SSLCommerz sandbox test store (`testbox`) on the deployed demo — test card `4111111111111111`, no real money, success/fail/cancel pages, transaction IDs, **downloadable PDF receipts** for paid transactions
+- **Payments** — SSLCommerz gateway integration (sandbox/live via server env) SSLCommerz sandbox (public test store `testbox`, test card `4111111111111111`) plus Stripe Checkout test mode when `STRIPE_SECRET_KEY` is set on the server (test card `4242 4242 4242 4242`); demo checkout fallback if a gateway is unreachable, no real money, success/fail/cancel pages, transaction IDs, **downloadable PDF receipts** for paid transactions
 - **Patient dashboard** — overview, my appointments (Pay now, Join online visit, cancel, view prescription), payment history, saved specialists (wishlist)
 - **Doctor (Operator) dashboard** — schedule & slot CRUD with collision errors, patient queue with symptoms/history, status flow Confirmed (paid) → In-Progress → Completed, attendance marking, downloadable consultation notes, digital prescriptions, analytics & earnings charts (MongoDB aggregation)
 - **Admin dashboard** — platform analytics, doctor verification (approve/reject/badge/suspend/reactivate), user role & status management, departments CRUD, all bookings, transaction audit
@@ -73,6 +73,6 @@ npm run start
 
 ## Known limitations
 
-- Live checkout runs on the SSLCommerz sandbox with the public test store (`testbox` from SSLCommerz docs); gateway init, success/fail/cancel callbacks, IPN and validation-API verification are implemented. Test card: `4111111111111111`.
+- Payment: SSLCommerz sandbox (public test store `testbox`) and Stripe Checkout test mode (set `STRIPE_SECRET_KEY`/`STRIPE_PUBLISHABLE_KEY` on Render; test card `4242 4242 4242 4242`) are implemented with callback/session verification; if a gateway is unreachable from the server, a clearly-labelled demo checkout fallback completes the flow.
 - The free-tier API host may cold-start (~1 minute) after idle; sample data with a clear badge is shown while it wakes.
 - Google sign-in needs the OAuth client IDs above; a brand-new Google account chooses Patient or Doctor role on first sign-in.

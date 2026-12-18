@@ -20,17 +20,52 @@ interface Msg {
   doctors?: Doctor[];
 }
 
-/** Live Nova avatar — cute cat doctor, gentle head-tilt/breathing, pulse ring, online dot. */
-function NovaAvatar({ size = 56, ring = true }: { size?: number; ring?: boolean }) {
+/** Truly live Nova avatar — animated SVG mini panda: blinks, pupils follow pointer, waves paw, talks, ear twitch, tail wag. */
+function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!follow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0;
+    const move = (e: PointerEvent) => {
+      const r = ref.current?.getBoundingClientRect(); if (!r) return;
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
+      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const tick = () => {
+      cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+      ref.current?.style.setProperty("--px", `${(cx * 3.2).toFixed(2)}px`);
+      ref.current?.style.setProperty("--py", `${(cy * 2.4).toFixed(2)}px`);
+      raf = Math.abs(tx - cx) > 0.01 || Math.abs(ty - cy) > 0.01 ? requestAnimationFrame(tick) : 0;
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
+  }, [follow]);
   return (
-    <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
+    <span ref={ref} className="relative inline-flex shrink-0" style={{ width: size, height: size }} aria-hidden="true">
       {ring && <span className="absolute inset-0 rounded-full bg-violet-400/50 motion-safe:animate-ping" />}
-      <span className="nova-tilt relative block h-full w-full overflow-hidden rounded-full ring-[3px] ring-white shadow-[0_14px_30px_-10px_rgba(109,40,217,.75)]">
-        <Image src="/nova-avatar.jpg" alt="Nova AI assistant" width={size} height={size} className="h-full w-full object-cover" />
+      <span className="nova-live relative block h-full w-full overflow-visible rounded-full shadow-[0_14px_30px_-10px_rgba(109,40,217,.75)] ring-[3px] ring-white" style={{ background: "radial-gradient(circle at 35% 25%,#ede9fe,#c4b5fd 70%)" }}>
+        <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label="Nova AI panda assistant">
+          <path className="nova-tail" d="M78 82 Q96 78 92 58 Q90 48 82 52 Q88 66 74 72 Z" fill="#1f2937" />
+          <g className="nova-head">
+            <circle className="nova-ear-l" cx="24" cy="28" r="13" fill="#1f2937" /><circle cx="24" cy="28" r="6" fill="#374151" />
+            <circle className="nova-ear-r" cx="76" cy="28" r="13" fill="#1f2937" /><circle cx="76" cy="28" r="6" fill="#374151" />
+            <ellipse cx="50" cy="55" rx="35" ry="32" fill="#ffffff" />
+            <ellipse cx="36" cy="52" rx="10" ry="12" fill="#1f2937" transform="rotate(-18 36 52)" /><ellipse cx="64" cy="52" rx="10" ry="12" fill="#1f2937" transform="rotate(18 64 52)" />
+            <ellipse cx="50" cy="69" rx="18" ry="13" fill="#f8fafc" />
+            <g className="nova-eyes">
+              <ellipse cx="37" cy="52" rx="6.5" ry="7.5" fill="#fff" /><ellipse cx="63" cy="52" rx="6.5" ry="7.5" fill="#fff" />
+              <g className="nova-pupils"><circle cx="37" cy="53" r="3.6" fill="#1f2937" /><circle cx="63" cy="53" r="3.6" fill="#1f2937" /><circle cx="38.4" cy="51.4" r="1.3" fill="#fff" /><circle cx="64.4" cy="51.4" r="1.3" fill="#fff" /></g>
+            </g>
+            <circle cx="29" cy="64" r="5" fill="#fda4af" opacity=".75" /><circle cx="71" cy="64" r="5" fill="#fda4af" opacity=".75" />
+            <ellipse cx="50" cy="64" rx="5" ry="3.6" fill="#1f2937" />
+            <ellipse className={talking ? "nova-mouth nova-talking" : "nova-mouth"} cx="50" cy="72" rx="4.5" ry="2" fill="#9f1239" />
+                      </g>
+          <path d="M32 84 q18 10 36 0" stroke="#6d28d9" strokeWidth="4" fill="none" strokeLinecap="round" /><circle cx="68" cy="86" r="5" fill="#ec4899" stroke="#fff" strokeWidth="2" />
+          <g className="nova-paw"><ellipse cx="86" cy="42" rx="8" ry="11" fill="#1f2937" transform="rotate(24 86 42)" /><circle cx="82" cy="34" r="2.4" fill="#fda4af" /><circle cx="88" cy="32" r="2.4" fill="#fda4af" /><circle cx="92" cy="37" r="2.4" fill="#fda4af" /></g>
+        </svg>
       </span>
-      <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-400 ring-2 ring-white">
-        <span className="absolute inset-0 rounded-full bg-emerald-400 motion-safe:animate-ping" />
-      </span>
+      <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-400 ring-2 ring-white"><span className="absolute inset-0 rounded-full bg-emerald-400 motion-safe:animate-ping" /></span>
     </span>
   );
 }
@@ -104,7 +139,7 @@ export default function NovaAiButton() {
           >
             {/* Header */}
             <div className="grad-anim flex items-center gap-3 px-4 py-3.5 text-white">
-              <NovaAvatar size={48} ring={false} />
+              <NovaAvatar size={48} ring={false} talking={typing} />
               <div className="min-w-0 flex-1">
                 <div className="font-display text-base font-extrabold leading-tight" style={{ color: "#ffffff" }}>Nova AI</div>
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-100">
@@ -194,7 +229,7 @@ export default function NovaAiButton() {
         aria-expanded={open}
         className="group flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 shadow-[0_18px_38px_-12px_rgba(109,40,217,.65)] ring-1 ring-violet-200 transition hover:-translate-y-1 motion-safe:animate-[nova-bounce_2.6s_ease-in-out_infinite]" style={{ backgroundColor: "#ffffff", color: "#171233" }}
       >
-        <NovaAvatar size={52} />
+        <NovaAvatar size={52} follow talking={showBubble && !open} />
         <span className="text-left leading-tight">
           <span className="block text-sm font-extrabold" style={{ color: "#171233" }}>Nova AI</span>
           <span className="flex items-center gap-1 text-[11px] font-bold" style={{ color: "#059669" }}><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online — ask me</span>
@@ -204,8 +239,23 @@ export default function NovaAiButton() {
       <style>{`
         @keyframes nova-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
         @keyframes nova-tilt { 0%,100%{transform:rotate(0deg) scale(1)} 25%{transform:rotate(-3deg) scale(1.03)} 55%{transform:rotate(2.5deg)} 75%{transform:rotate(-1.5deg) scale(1.02)} }
-        .nova-tilt { animation: nova-tilt 4.5s ease-in-out infinite; transform-origin: 50% 85%; }
-        @media (prefers-reduced-motion: reduce) { .nova-tilt { animation: none !important; } }
+        .nova-live { animation: nova-jump 9s ease-in-out infinite; transform-origin: 50% 90%; will-change: transform; }
+        .nova-head { animation: nova-tilt 4.5s ease-in-out infinite; transform-origin: 50px 82px; }
+        .nova-eyes { animation: nova-blink 4.2s infinite; transform-origin: 50px 52px; }
+        .nova-pupils { transform: translate(var(--px,0px), var(--py,0px)); }
+        .nova-paw { animation: nova-wave 1.6s ease-in-out infinite; transform-origin: 80px 52px; }
+        .nova-ear-l { animation: nova-ear 5s ease-in-out infinite; transform-origin: 28px 30px; }
+        .nova-ear-r { animation: nova-ear 7s ease-in-out infinite reverse; transform-origin: 72px 30px; }
+        .nova-tail { animation: nova-tail 2.2s ease-in-out infinite; transform-origin: 76px 80px; }
+        .nova-mouth { transform-origin: 50px 72px; }
+        .nova-talking { animation: nova-talk .28s ease-in-out infinite alternate; }
+        @keyframes nova-blink { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.08)} }
+        @keyframes nova-wave { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-26deg)} }
+        @keyframes nova-ear { 0%,88%,100%{transform:rotate(0)} 92%{transform:rotate(-9deg)} 96%{transform:rotate(5deg)} }
+        @keyframes nova-tail { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(9deg)} }
+        @keyframes nova-talk { from{transform:scaleY(.45)} to{transform:scaleY(1.9)} }
+        @keyframes nova-jump { 0%,86%,100%{transform:translateY(0) scale(1)} 89%{transform:translateY(2px) scale(.97)} 92%{transform:translateY(-9px) scale(1.04)} 95%{transform:translateY(0) scale(.98)} }
+        @media (prefers-reduced-motion: reduce) { .nova-live,.nova-head,.nova-eyes,.nova-paw,.nova-ear-l,.nova-ear-r,.nova-tail,.nova-talking { animation: none !important; } }
       `}</style>
     </div>
   );

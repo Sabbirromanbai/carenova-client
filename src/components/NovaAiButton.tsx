@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
@@ -98,6 +98,8 @@ export default function NovaAiButton() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelPos, setPanelPos] = useState<{ left: number; top: number }>({ left: 12, top: 12 });
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
@@ -159,16 +161,37 @@ export default function NovaAiButton() {
     try { localStorage.removeItem("carenova_nova_pos"); } catch { /* ignore */ }
   };
 
+  // Rotating greeting bubble (all screens) — pauses while chat open or dragging.
   useEffect(() => {
+    if (open || dragging) { setShowBubble(false); return; }
+    setShowBubble(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const first = setTimeout(() => setShowBubble(false), 3200);
     const cycle = setInterval(() => {
+      setBubble((b) => (b + 1) % MESSAGES.length);
       setShowBubble(true);
       setTimeout(() => setShowBubble(false), 3200);
-      setBubble((b) => (b + 1) % MESSAGES.length);
-    }, 9000);
-    const first = setTimeout(() => setShowBubble(false), 3200);
+    }, 6500);
     return () => { clearInterval(cycle); clearTimeout(first); };
-  }, []);
+  }, [open, dragging]);
+
+  // Chat panel is fixed + clamped fully inside the viewport, wherever Nova was dragged.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const panel = panelRef.current, wrap = wrapRef.current;
+      if (!panel || !wrap) return;
+      const pw = panel.offsetWidth, ph = panel.offsetHeight;
+      const r = wrap.getBoundingClientRect();
+      const left = Math.max(12, Math.min(r.right - pw, window.innerWidth - pw - 12));
+      const above = r.top - ph - 10;
+      const top = above >= 12 ? above : Math.max(12, Math.min(r.bottom + 10, window.innerHeight - ph - 12));
+      setPanelPos({ left, top });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open, pos]);
 
   useEffect(() => {
     if (open) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -205,12 +228,13 @@ export default function NovaAiButton() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
             role="dialog" aria-label="Nova AI chat"
-            className="flex max-h-[min(620px,calc(100dvh-120px))] w-[calc(100vw-2.5rem)] max-w-[400px] flex-col overflow-hidden rounded-[1.75rem] shadow-[0_30px_70px_-20px_rgba(76,29,149,.55)] ring-1 ring-violet-200" style={{ backgroundColor: "#ffffff", color: "#171233" }}
+            className="fixed z-40 flex max-h-[min(620px,calc(100dvh-24px))] w-[calc(100vw-24px)] max-w-[400px] flex-col overflow-hidden rounded-[1.75rem] shadow-[0_30px_70px_-20px_rgba(76,29,149,.55)] ring-1 ring-violet-200" style={{ backgroundColor: "#ffffff", color: "#171233", left: panelPos.left, top: panelPos.top }}
           >
             {/* Header */}
             <div className="grad-anim flex items-center gap-3 px-4 py-3.5 text-white">
@@ -293,7 +317,7 @@ export default function NovaAiButton() {
       </AnimatePresence>
 
       {!open && (
-        <div aria-hidden="true" className={`hidden rounded-2xl rounded-br-sm px-3.5 py-2 sm:block text-sm font-extrabold shadow-[0_12px_30px_-10px_rgba(76,29,149,.45)] ring-1 ring-violet-200 transition-all duration-500 motion-reduce:transition-none ${showBubble ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`} style={{ backgroundColor: "#ffffff", color: "#6d28d9" }}>
+        <div aria-hidden="true" className={`max-w-[70vw] whitespace-nowrap rounded-2xl rounded-br-sm px-2.5 py-1.5 text-xs font-extrabold shadow-[0_12px_30px_-10px_rgba(76,29,149,.45)] ring-1 ring-violet-200 transition-all duration-500 motion-reduce:transition-none sm:px-3.5 sm:py-2 sm:text-sm ${showBubble && !dragging ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`} style={{ backgroundColor: "#ffffff", color: "#6d28d9" }}>
           {MESSAGES[bubble]}
         </div>
       )}

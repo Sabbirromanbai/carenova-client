@@ -23,7 +23,7 @@ export default function Footer() {
             <div className="blob absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-pink-300/40" style={{ animationDelay: "-7s" }} />
             <div className="relative">
               <h2 className="font-display mx-auto max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">Your health deserves a specialist, not a queue.</h2>
-              <p className="mx-auto mt-4 max-w-xl text-violet-100">Join 10,000+ patients who book verified doctors with CareNova — online or in-person, anywhere in Bangladesh.</p>
+              <p className="mx-auto mt-4 max-w-xl text-violet-100">Book verified doctors with CareNova — online or in-person, anywhere in Bangladesh.</p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Link href="/find-specialists" className="rounded-full bg-white px-7 py-3.5 text-sm font-extrabold text-violet-800 shadow-xl transition hover:-translate-y-1 hover:shadow-2xl">Book an Appointment</Link>
                 <Link href="/ai-assistant" className="rounded-full bg-white/15 px-7 py-3.5 text-sm font-extrabold text-white ring-1 ring-white/40 backdrop-blur transition hover:-translate-y-1 hover:bg-white/25">Ask Nova AI</Link>

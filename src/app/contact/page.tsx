@@ -111,12 +111,14 @@ export default function ContactPage() {
                 src="https://www.openstreetmap.org/export/embed.html?bbox=91.7950%2C22.3150%2C91.8350%2C22.3450&layer=mapnik&marker=22.3300%2C91.8150"
                 className="absolute inset-0 h-full w-full border-0"
                 loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
               />
               <div className="glass absolute bottom-5 left-5 right-5 flex items-center gap-3.5 rounded-3xl p-4 shadow-xl sm:right-auto">
                 <span className="float-slow rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><MapPin className="h-5 w-5" /></span>
                 <div>
                   <div className="font-display font-extrabold text-[#171233]">CareNova Head Office</div>
                   <div className="text-sm font-semibold text-[#554a7d]">Agrabad, Chattogram, Bangladesh</div>
+                  <a href="https://www.google.com/maps/search/?api=1&query=Agrabad%2C+Chattogram%2C+Bangladesh" target="_blank" rel="noreferrer" className="text-sm font-extrabold text-violet-700 underline">Open in Google Maps</a>
                 </div>
               </div>
             </div>

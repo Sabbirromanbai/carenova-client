@@ -65,7 +65,7 @@ export function Departments() {
                 <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${d.tint} opacity-15 blur-2xl transition group-hover:opacity-35`} />
                 <div className="relative flex items-start justify-between">
                   <span className={`icon-pop rounded-3xl bg-gradient-to-br ${d.tint} p-4 text-white shadow-lg`}><Icon className="h-7 w-7" /></span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${dark ? "bg-white/20 text-white" : d.soft}`}>{counts ? (counts[d.name] ?? 0) : d.doctors} Doctors</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${dark ? "bg-white/20 text-white" : d.soft}`}>{counts ? `${counts[d.name] ?? 0} Doctors` : "Loading…"}</span>
                 </div>
                 <h3 className="font-display relative mt-6 text-2xl font-extrabold">{d.name}</h3>
                 <p className={`relative mt-2 min-h-[3rem] text-[15px] leading-relaxed ${dark ? "text-violet-100" : "text-[#554a7d]"}`}>{d.desc}</p>
@@ -81,7 +81,7 @@ export function Departments() {
 
 interface FeaturedDoc { id: string; name: string; dept: string; clinic: string; city: string; fee: number; rating: number; reviews: number; exp: number; slot: string; photo: string; verified?: boolean }
 export function Doctors() {
-  const [doctors, setDoctors] = useState<FeaturedDoc[]>(demoFeatured.map((d, i) => ({ ...d, id: `demo-${i + 1}`, verified: true })));
+  const [doctors, setDoctors] = useState<FeaturedDoc[]>([]);
   const [isDemo, setIsDemo] = useState(true);
   useEffect(() => {
     api<{ doctors: Record<string, unknown>[] }>("/api/doctors?sort=rating&limit=6", { auth: false })
@@ -112,10 +112,15 @@ export function Doctors() {
         </div>
         {isDemo && (
           <p className="mt-6 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
-            Showing sample specialists while the server wakes up — live data loads automatically.
+            Loading verified specialists from the live server — this can take a moment on first load.
           </p>
         )}
 
+        {doctors.length === 0 && (
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading specialists">
+            {[0,1,2].map((i) => <div key={i} className="h-96 animate-pulse rounded-[2rem] bg-violet-100/70" />)}
+          </div>
+        )}
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {doctors.map((doc, i) => (
             <Reveal key={doc.name} delay={(i % 3) * 0.08} className="h-full">

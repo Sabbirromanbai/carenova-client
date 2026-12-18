@@ -59,7 +59,7 @@ npm run build
 npm run start
 ```
 
-> Public pages gracefully fall back to rich demo data if the API is unreachable, so the deployed site never looks broken. Booking, auth and dashboards use the live API.
+> Public pages show loading skeletons while the API wakes up — no sample doctors or invented counts. Homepage/department numbers come live from `GET /api/stats` and `GET /api/departments`. Contact page includes an interactive OpenStreetMap (Agrabad, Chattogram) with a Google Maps link.
 
 ## Screenshots
 

@@ -1,10 +1,10 @@
 export const departments = [
-  { name: "Cardiology", doctors: 48, desc: "Heart, blood pressure & chest pain care by senior cardiologists.", icon: "HeartPulse", tint: "from-rose-500 to-pink-500", soft: "bg-rose-50 text-rose-600" },
-  { name: "Neurology", doctors: 36, desc: "Migraine, stroke, epilepsy and nerve disorder treatment.", icon: "Brain", tint: "from-violet-600 to-purple-500", soft: "bg-violet-50 text-violet-700" },
-  { name: "Pediatrics", doctors: 52, desc: "Gentle child health, vaccination and growth monitoring.", icon: "Baby", tint: "from-amber-500 to-orange-500", soft: "bg-amber-50 text-amber-600" },
-  { name: "Dermatology", doctors: 41, desc: "Skin, hair and allergy care with modern treatment plans.", icon: "Sparkles", tint: "from-fuchsia-500 to-pink-500", soft: "bg-fuchsia-50 text-fuchsia-600" },
-  { name: "Orthopedics", doctors: 33, desc: "Bone, joint, back pain and sports injury recovery.", icon: "Bone", tint: "from-blue-600 to-cyan-500", soft: "bg-blue-50 text-blue-600" },
-  { name: "General Medicine", doctors: 87, desc: "Fever, diabetes, thyroid and everyday health concerns.", icon: "Stethoscope", tint: "from-emerald-500 to-teal-500", soft: "bg-emerald-50 text-emerald-600" },
+  { name: "Cardiology", doctors: 0, desc: "Heart, blood pressure & chest pain care by senior cardiologists.", icon: "HeartPulse", tint: "from-rose-500 to-pink-500", soft: "bg-rose-50 text-rose-600" },
+  { name: "Neurology", doctors: 0, desc: "Migraine, stroke, epilepsy and nerve disorder treatment.", icon: "Brain", tint: "from-violet-600 to-purple-500", soft: "bg-violet-50 text-violet-700" },
+  { name: "Pediatrics", doctors: 0, desc: "Gentle child health, vaccination and growth monitoring.", icon: "Baby", tint: "from-amber-500 to-orange-500", soft: "bg-amber-50 text-amber-600" },
+  { name: "Dermatology", doctors: 0, desc: "Skin, hair and allergy care with modern treatment plans.", icon: "Sparkles", tint: "from-fuchsia-500 to-pink-500", soft: "bg-fuchsia-50 text-fuchsia-600" },
+  { name: "Orthopedics", doctors: 0, desc: "Bone, joint, back pain and sports injury recovery.", icon: "Bone", tint: "from-blue-600 to-cyan-500", soft: "bg-blue-50 text-blue-600" },
+  { name: "General Medicine", doctors: 0, desc: "Fever, diabetes, thyroid and everyday health concerns.", icon: "Stethoscope", tint: "from-emerald-500 to-teal-500", soft: "bg-emerald-50 text-emerald-600" },
 ];
 const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=80`;
 export const doctors = [
@@ -77,12 +77,12 @@ export function demoSlots(doctor: Doctor): Slot[] {
 }
 
 export const clinics = [
-  { name: "Evercare Hospital", city: "Dhaka", area: "Bashundhara R/A", doctors: 64, rating: 4.8, specialties: ["Cardiology", "Neurology", "Orthopedics"], image: img("photo-1586773860418-d37222d8fce3") },
-  { name: "Imperial Hospital", city: "Chattogram", area: "Pahartali", doctors: 47, rating: 4.7, specialties: ["Pediatrics", "General Medicine", "Cardiology"], image: img("photo-1519494026892-80bbd2d6fd0d") },
-  { name: "Square Hospital", city: "Dhaka", area: "Panthapath", doctors: 58, rating: 4.8, specialties: ["Orthopedics", "Dermatology", "Neurology"], image: img("photo-1551601651-2a8555f1a136") },
-  { name: "United Hospital", city: "Dhaka", area: "Gulshan", doctors: 52, rating: 4.7, specialties: ["General Medicine", "Cardiology", "Pediatrics"], image: img("photo-1516549655169-df83a0774514") },
-  { name: "Parkview Hospital", city: "Chattogram", area: "Catalganj", doctors: 39, rating: 4.6, specialties: ["Orthopedics", "General Medicine", "Dermatology"], image: img("photo-1666886573230-2b730505f4c9") },
-  { name: "North East Medical College", city: "Sylhet", area: "South Surma", doctors: 34, rating: 4.6, specialties: ["Neurology", "Pediatrics", "General Medicine"], image: img("photo-1576091160399-112ba8d25d1d") },
+  { name: "Evercare Hospital", city: "Dhaka", area: "Bashundhara R/A", doctors: 0, rating: 4.8, specialties: ["Cardiology", "Neurology", "Orthopedics"], image: img("photo-1586773860418-d37222d8fce3") },
+  { name: "Imperial Hospital", city: "Chattogram", area: "Pahartali", doctors: 0, rating: 4.7, specialties: ["Pediatrics", "General Medicine", "Cardiology"], image: img("photo-1519494026892-80bbd2d6fd0d") },
+  { name: "Square Hospital", city: "Dhaka", area: "Panthapath", doctors: 0, rating: 4.8, specialties: ["Orthopedics", "Dermatology", "Neurology"], image: img("photo-1551601651-2a8555f1a136") },
+  { name: "United Hospital", city: "Dhaka", area: "Gulshan", doctors: 0, rating: 4.7, specialties: ["General Medicine", "Cardiology", "Pediatrics"], image: img("photo-1516549655169-df83a0774514") },
+  { name: "Parkview Hospital", city: "Chattogram", area: "Catalganj", doctors: 0, rating: 4.6, specialties: ["Orthopedics", "General Medicine", "Dermatology"], image: img("photo-1666886573230-2b730505f4c9") },
+  { name: "North East Medical College", city: "Sylhet", area: "South Surma", doctors: 0, rating: 4.6, specialties: ["Neurology", "Pediatrics", "General Medicine"], image: img("photo-1576091160399-112ba8d25d1d") },
 ];
 
 export const faqs = [

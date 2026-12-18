@@ -72,8 +72,7 @@ function FindSpecialists() {
     } catch {
       if (requestId.current !== myId) return;
       setIsDemo(true);
-      const local = localFilter(f, p);
-      setDoctors(local.doctors); setTotal(local.total); setPages(local.pages);
+      setDoctors([]); setTotal(0); setPages(1);
     } finally {
       if (requestId.current === myId) setLoading(false);
     }
@@ -181,7 +180,7 @@ function FindSpecialists() {
         )}
         {isDemo && !loading && (
           <p className="mt-3 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
-            Showing sample specialists while the server wakes up — booking opens when live data loads.
+            Live server is waking up — please wait a moment and search again. No sample data is shown.
           </p>
         )}
         <div className="hidden">

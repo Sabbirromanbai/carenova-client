@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import Reveal, { Counter } from "@/components/Reveal";
 import { Eyebrow, PageHero } from "@/components/ui";
 import { testimonials } from "@/lib/data";
+import { useStats } from "@/lib/stats";
 
 const values = [
   { icon: BadgeCheck, tint: "from-blue-600 to-cyan-500", title: "Trust first", desc: "Every specialist is BMDC-verified by a human admin before listing. Fees and reviews are public — always." },
@@ -16,6 +17,7 @@ const values = [
 ];
 
 export default function AboutPage() {
+  const stats = useStats();
   return (
     <main>
       <Navbar />
@@ -41,9 +43,9 @@ export default function AboutPage() {
                 </p>
                 <div className="mt-9 grid grid-cols-3 gap-4">
                   {[
-                    { v: <Counter to={10000} suffix="+" />, l: "Consultations" },
-                    { v: <Counter to={350} suffix="+" />, l: "Verified doctors" },
-                    { v: <Counter to={98.4} suffix="%" decimals={1} />, l: "Satisfaction" },
+                    { v: stats ? <Counter to={stats.verifiedDoctors} /> : "—", l: "Verified doctors" },
+                    { v: stats ? <Counter to={stats.departments} /> : "—", l: "Departments" },
+                    { v: stats?.averageRating != null ? <Counter to={stats.averageRating} suffix="/5" decimals={1} /> : "—", l: "Patient rating" },
                   ].map((s) => (
                     <div key={s.l} className="rounded-3xl bg-white/10 px-4 py-4 ring-1 ring-white/20 backdrop-blur">
                       <div className="font-display text-2xl font-extrabold sm:text-3xl">{s.v}</div>

@@ -16,7 +16,7 @@ const icons: Record<string, React.ElementType> = { HeartPulse, Brain, Baby, Spar
 const tints = ["from-rose-500 to-pink-500", "from-violet-600 to-purple-500", "from-amber-500 to-orange-500", "from-fuchsia-500 to-pink-500", "from-blue-600 to-cyan-500", "from-emerald-500 to-teal-500"];
 
 export default function ClinicsDepartments() {
-  const [departments, setDepartments] = useState<Department[]>(demoDepartments);
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [imgErr, setImgErr] = useState<Record<string, boolean>>({});
   const [isDemo, setIsDemo] = useState(true);
 
@@ -38,7 +38,7 @@ export default function ClinicsDepartments() {
       <section className="relative mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         {isDemo && (
           <p className="mb-5 inline-flex rounded-full bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-700 ring-1 ring-amber-200">
-            Showing sample departments while the server wakes up — live counts load automatically.
+            Loading departments and live doctor counts from the server…
           </p>
         )}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -105,7 +105,7 @@ export default function ClinicsDepartments() {
                     ))}
                   </div>
                   <div className="mt-auto flex items-center justify-between pt-5">
-                    <span className="flex items-center gap-1.5 text-sm font-bold text-[#6b5f96]"><Users className="h-4.5 w-4.5 text-violet-600" /> {c.doctors} specialists</span>
+                    <span className="flex items-center gap-1.5 text-sm font-bold text-[#6b5f96]"><Users className="h-4.5 w-4.5 text-violet-600" /> Specialists available</span>
                     <Link href={`/find-specialists?city=${encodeURIComponent(c.city)}`} className="flex items-center gap-1.5 text-sm font-extrabold text-violet-700 transition hover:text-pink-600">
                       Book here <ArrowRight className="h-4 w-4" />
                     </Link>

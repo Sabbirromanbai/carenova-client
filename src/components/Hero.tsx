@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Counter } from "./Reveal";
 import { INTRO_OFFSET, introWillPlay } from "@/lib/intro";
 import { cities } from "@/lib/data";
+import { useStats } from "@/lib/stats";
 
 const chips = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Dhaka", "Chattogram"];
 let introOffset = 0;
@@ -19,6 +20,7 @@ export default function Hero() {
   const [specialty, setSpecialty] = useState("");
   const [city, setCity] = useState("");
   const [mode, setMode] = useState("");
+  const stats = useStats();
   const search = (q: string, c: string, m = mode) => {
     const params = new URLSearchParams();
     if (q.trim()) params.set("search", q.trim());
@@ -85,9 +87,9 @@ export default function Hero() {
 
           <motion.div {...fade(0.55)} className="mt-10 grid max-w-lg grid-cols-3 gap-4">
             {[
-              { v: <Counter to={10000} suffix="+" />, l: "Consultations" },
-              { v: <Counter to={98.4} suffix="%" decimals={1} />, l: "Satisfaction" },
-              { v: <Counter to={350} suffix="+" />, l: "Verified doctors" },
+              { v: stats ? <Counter to={stats.verifiedDoctors} /> : "—", l: "Verified doctors" },
+              { v: stats ? <Counter to={stats.departments} /> : "—", l: "Departments" },
+              { v: stats?.averageRating != null ? <Counter to={stats.averageRating} suffix="/5" decimals={1} /> : "—", l: "Patient rating" },
             ].map((s) => (
               <div key={s.l}>
                 <div className="font-display text-2xl font-extrabold text-[#171233] sm:text-3xl">{s.v}</div>

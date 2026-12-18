@@ -20,7 +20,7 @@ interface Msg {
   doctors?: Doctor[];
 }
 
-/** Truly live Nova avatar — animated SVG mini panda: blinks, pupils follow pointer, waves paw, talks, ear twitch, tail wag. */
+/** Truly live Nova avatar — animated SVG mini cute rabbit doctor: long ears wiggle, blinks, pupils follow pointer, waves paw, talks, nose wiggle, hops. */
 function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -44,25 +44,35 @@ function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }:
   return (
     <span ref={ref} className="relative inline-flex shrink-0" style={{ width: size, height: size }} aria-hidden="true">
       {ring && <span className="absolute inset-0 rounded-full bg-violet-400/50 motion-safe:animate-ping" />}
-      <span className="nova-live relative block h-full w-full overflow-visible rounded-full shadow-[0_14px_30px_-10px_rgba(109,40,217,.75)] ring-[3px] ring-white" style={{ background: "radial-gradient(circle at 35% 25%,#ede9fe,#c4b5fd 70%)" }}>
-        <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label="Nova AI panda assistant">
-          <path className="nova-tail" d="M78 82 Q96 78 92 58 Q90 48 82 52 Q88 66 74 72 Z" fill="#1f2937" />
+      <span className="nova-live relative block h-full w-full overflow-visible rounded-full shadow-[0_14px_30px_-10px_rgba(109,40,217,.75)] ring-[3px] ring-white" style={{ background: "radial-gradient(circle at 35% 22%,#fdf2f8,#fbcfe8 55%,#c4b5fd 105%)" }}>
+        <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label="Nova AI rabbit assistant">
+          <circle className="nova-tail" cx="84" cy="84" r="10" fill="#ffffff" opacity=".95" />
           <g className="nova-head">
-            <circle className="nova-ear-l" cx="24" cy="28" r="13" fill="#1f2937" /><circle cx="24" cy="28" r="6" fill="#374151" />
-            <circle className="nova-ear-r" cx="76" cy="28" r="13" fill="#1f2937" /><circle cx="76" cy="28" r="6" fill="#374151" />
-            <ellipse cx="50" cy="55" rx="35" ry="32" fill="#ffffff" />
-            <ellipse cx="36" cy="52" rx="10" ry="12" fill="#1f2937" transform="rotate(-18 36 52)" /><ellipse cx="64" cy="52" rx="10" ry="12" fill="#1f2937" transform="rotate(18 64 52)" />
-            <ellipse cx="50" cy="69" rx="18" ry="13" fill="#f8fafc" />
-            <g className="nova-eyes">
-              <ellipse cx="37" cy="52" rx="6.5" ry="7.5" fill="#fff" /><ellipse cx="63" cy="52" rx="6.5" ry="7.5" fill="#fff" />
-              <g className="nova-pupils"><circle cx="37" cy="53" r="3.6" fill="#1f2937" /><circle cx="63" cy="53" r="3.6" fill="#1f2937" /><circle cx="38.4" cy="51.4" r="1.3" fill="#fff" /><circle cx="64.4" cy="51.4" r="1.3" fill="#fff" /></g>
+            <g className="nova-ear-l">
+              <ellipse cx="34" cy="24" rx="10.5" ry="24" fill="#ffffff" transform="rotate(-13 34 24)" />
+              <ellipse cx="34" cy="26" rx="5.5" ry="17" fill="#f472b6" transform="rotate(-13 34 26)" opacity=".9" />
             </g>
-            <circle cx="29" cy="64" r="5" fill="#fda4af" opacity=".75" /><circle cx="71" cy="64" r="5" fill="#fda4af" opacity=".75" />
-            <ellipse cx="50" cy="64" rx="5" ry="3.6" fill="#1f2937" />
-            <ellipse className={talking ? "nova-mouth nova-talking" : "nova-mouth"} cx="50" cy="72" rx="4.5" ry="2" fill="#9f1239" />
-                      </g>
-          <path d="M32 84 q18 10 36 0" stroke="#6d28d9" strokeWidth="4" fill="none" strokeLinecap="round" /><circle cx="68" cy="86" r="5" fill="#ec4899" stroke="#fff" strokeWidth="2" />
-          <g className="nova-paw"><ellipse cx="86" cy="42" rx="8" ry="11" fill="#1f2937" transform="rotate(24 86 42)" /><circle cx="82" cy="34" r="2.4" fill="#fda4af" /><circle cx="88" cy="32" r="2.4" fill="#fda4af" /><circle cx="92" cy="37" r="2.4" fill="#fda4af" /></g>
+            <g className="nova-ear-r">
+              <ellipse cx="66" cy="24" rx="10.5" ry="24" fill="#ffffff" transform="rotate(15 66 24)" />
+              <ellipse cx="66" cy="26" rx="5.5" ry="17" fill="#f472b6" transform="rotate(15 66 26)" opacity=".9" />
+            </g>
+            {/* cute bow on right ear */}
+            <g transform="translate(72 42) rotate(18)"><path d="M0 0 L-9 -6 Q-12 0 -9 6 Z" fill="#ec4899" /><path d="M0 0 L9 -6 Q12 0 9 6 Z" fill="#db2777" /><circle r="3.2" fill="#f472b6" stroke="#fff" strokeWidth="1.2" /></g>
+            <ellipse cx="50" cy="64" rx="35" ry="30" fill="#ffffff" />
+            <ellipse cx="50" cy="76" rx="19" ry="13" fill="#fff7fb" />
+            <g className="nova-eyes">
+              <ellipse cx="37" cy="61" rx="6.8" ry="8.6" fill="#2e1065" /><ellipse cx="63" cy="61" rx="6.8" ry="8.6" fill="#2e1065" />
+              <g className="nova-pupils"><circle cx="37" cy="62" r="3.4" fill="#7c3aed" /><circle cx="63" cy="62" r="3.4" fill="#7c3aed" /><circle cx="39.2" cy="58.2" r="2" fill="#fff" /><circle cx="65.2" cy="58.2" r="2" fill="#fff" /><circle cx="34.8" cy="64.5" r="1.1" fill="#fbcfe8" /><circle cx="60.8" cy="64.5" r="1.1" fill="#fbcfe8" /></g>
+              <path d="M30.5 54.5 q-3.5 -2.5 -6 -1.5 M69.5 54.5 q3.5 -2.5 6 -1.5" stroke="#2e1065" strokeWidth="2" fill="none" strokeLinecap="round" />
+            </g>
+            <ellipse cx="28" cy="72" rx="6.5" ry="4.2" fill="#f9a8d4" opacity=".8" /><ellipse cx="72" cy="72" rx="6.5" ry="4.2" fill="#f9a8d4" opacity=".8" />
+            <path d="M20 68 h-8 M21 73 l-8 3 M80 68 h8 M79 73 l8 3" stroke="#d8b4fe" strokeWidth="1.6" strokeLinecap="round" />
+            <g className="nova-nose"><path d="M46.5 70.5 Q50 67.8 53.5 70.5 Q52.2 74.2 50 74.6 Q47.8 74.2 46.5 70.5 Z" fill="#ec4899" /></g>
+            <ellipse className={talking ? "nova-mouth nova-talking" : "nova-mouth"} cx="50" cy="79" rx="4.6" ry="2.1" fill="#9f1239" />
+            <g><rect x="46.6" y="80.5" width="6.8" height="6" rx="1.6" fill="#ffffff" stroke="#fbcfe8" strokeWidth="1" /><path d="M50 80.5 v6" stroke="#fbcfe8" strokeWidth="1" /></g>
+          </g>
+          <path d="M31 90 q19 9 38 0" stroke="#7c3aed" strokeWidth="4" fill="none" strokeLinecap="round" /><circle cx="69" cy="91" r="5" fill="#ec4899" stroke="#fff" strokeWidth="2" />
+          <g className="nova-paw"><ellipse cx="87" cy="48" rx="7.5" ry="11" fill="#ffffff" transform="rotate(22 87 48)" /><ellipse cx="87" cy="50" rx="3.4" ry="4.4" fill="#f9a8d4" /><circle cx="82.5" cy="41" r="2.2" fill="#f9a8d4" /><circle cx="87.5" cy="39.5" r="2.2" fill="#f9a8d4" /><circle cx="92" cy="42" r="2.2" fill="#f9a8d4" /></g>
         </svg>
       </span>
       <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-400 ring-2 ring-white"><span className="absolute inset-0 rounded-full bg-emerald-400 motion-safe:animate-ping" /></span>
@@ -240,22 +250,24 @@ export default function NovaAiButton() {
         @keyframes nova-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
         @keyframes nova-tilt { 0%,100%{transform:rotate(0deg) scale(1)} 25%{transform:rotate(-3deg) scale(1.03)} 55%{transform:rotate(2.5deg)} 75%{transform:rotate(-1.5deg) scale(1.02)} }
         .nova-live { animation: nova-jump 9s ease-in-out infinite; transform-origin: 50% 90%; will-change: transform; }
-        .nova-head { animation: nova-tilt 4.5s ease-in-out infinite; transform-origin: 50px 82px; }
-        .nova-eyes { animation: nova-blink 4.2s infinite; transform-origin: 50px 52px; }
+        .nova-head { animation: nova-tilt 4.5s ease-in-out infinite; transform-origin: 50px 90px; }
+        .nova-eyes { animation: nova-blink 4.2s infinite; transform-origin: 50px 61px; }
         .nova-pupils { transform: translate(var(--px,0px), var(--py,0px)); }
-        .nova-paw { animation: nova-wave 1.6s ease-in-out infinite; transform-origin: 80px 52px; }
-        .nova-ear-l { animation: nova-ear 5s ease-in-out infinite; transform-origin: 28px 30px; }
-        .nova-ear-r { animation: nova-ear 7s ease-in-out infinite reverse; transform-origin: 72px 30px; }
-        .nova-tail { animation: nova-tail 2.2s ease-in-out infinite; transform-origin: 76px 80px; }
-        .nova-mouth { transform-origin: 50px 72px; }
+        .nova-paw { animation: nova-wave 1.6s ease-in-out infinite; transform-origin: 81px 58px; }
+        .nova-ear-l { animation: nova-ear 3.8s ease-in-out infinite; transform-origin: 38px 46px; }
+        .nova-ear-r { animation: nova-ear 4.6s ease-in-out infinite reverse; transform-origin: 62px 46px; }
+        .nova-tail { animation: nova-tail 1.8s ease-in-out infinite; transform-origin: 78px 84px; }
+        .nova-nose { animation: nova-nose 1.4s ease-in-out infinite; transform-origin: 50px 71px; }
+        .nova-mouth { transform-origin: 50px 79px; }
         .nova-talking { animation: nova-talk .28s ease-in-out infinite alternate; }
         @keyframes nova-blink { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.08)} }
         @keyframes nova-wave { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-26deg)} }
-        @keyframes nova-ear { 0%,88%,100%{transform:rotate(0)} 92%{transform:rotate(-9deg)} 96%{transform:rotate(5deg)} }
+        @keyframes nova-ear { 0%,72%,100%{transform:rotate(0)} 78%{transform:rotate(-8deg)} 84%{transform:rotate(6deg)} 90%{transform:rotate(-4deg)} }
+        @keyframes nova-nose { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14,.88)} }
         @keyframes nova-tail { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(9deg)} }
         @keyframes nova-talk { from{transform:scaleY(.45)} to{transform:scaleY(1.9)} }
         @keyframes nova-jump { 0%,86%,100%{transform:translateY(0) scale(1)} 89%{transform:translateY(2px) scale(.97)} 92%{transform:translateY(-9px) scale(1.04)} 95%{transform:translateY(0) scale(.98)} }
-        @media (prefers-reduced-motion: reduce) { .nova-live,.nova-head,.nova-eyes,.nova-paw,.nova-ear-l,.nova-ear-r,.nova-tail,.nova-talking { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .nova-live,.nova-head,.nova-eyes,.nova-paw,.nova-ear-l,.nova-ear-r,.nova-tail,.nova-nose,.nova-talking { animation: none !important; } }
       `}</style>
     </div>
   );

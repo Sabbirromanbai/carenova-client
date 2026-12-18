@@ -21,7 +21,7 @@ interface Msg {
 }
 
 /** Nova = Muse-style fluffy creature (Sabbir's image, transparent cutout), alive: breathing squash, sway, blink lids over real eyes, pointer-follow tilt, playful tricks, ground shadow. */
-function NovaAvatar({ size = 124, ring = true, talking = false, follow = false, trick = "", small = false }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean; trick?: string; small?: boolean }) {
+function NovaAvatar({ size = 92, ring = true, talking = false, follow = false, trick = "", small = false }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean; trick?: string; small?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!follow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -47,20 +47,25 @@ function NovaAvatar({ size = 124, ring = true, talking = false, follow = false, 
     return (
       <span className="relative inline-flex shrink-0 overflow-hidden rounded-full shadow ring-2 ring-white" style={{ width: size, height: size, background: "radial-gradient(circle at 50% 30%,#fff7ed,#fed7aa)" }} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/nova-muse.webp" alt="" draggable={false} className="nova-breathe h-full w-full object-cover object-[50%_10%]" />
+        <img src="/nova-doctor.webp" alt="" draggable={false} className="nova-breathe h-full w-full object-cover object-[50%_10%]" />
       </span>
     );
   }
-  const w = Math.round(size * 0.848);
+  const w = Math.round(size * 1.02);
   return (
     <span ref={ref} className="relative inline-block shrink-0" style={{ width: w, height: size }} aria-hidden="true">
       {ring && <span className="nova-ground" />}
       <span className={`nova-follow ${trick ? `nova-trick-${trick}` : ""} ${talking ? "nova-talking-bob" : ""}`}>
         <span className="nova-sway">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/nova-muse.webp" alt="Nova AI assistant" draggable={false} className="nova-breathe pointer-events-none h-full w-full select-none" style={{ filter: "drop-shadow(0 10px 14px rgba(76,29,149,.35))" }} />
-          <span className="nova-lid" style={{ left: "39%" }} />
-          <span className="nova-lid" style={{ left: "60.7%" }} />
+          <img src="/nova-doctor.webp" alt="Nova AI doctor assistant" draggable={false} className="nova-breathe pointer-events-none h-full w-full select-none" style={{ filter: "drop-shadow(0 8px 12px rgba(76,29,149,.35))" }} />
+          {/* layered life: head tilts, coat arms sway, mouth talks — same image, clip regions */}
+          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} className="nova-layer nova-head pointer-events-none select-none" />
+          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} className="nova-layer nova-arm-l pointer-events-none select-none" />
+          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} className="nova-layer nova-arm-r pointer-events-none select-none" />
+          <span className="nova-lid" style={{ left: "40%" }} />
+          <span className="nova-lid" style={{ left: "60.5%" }} />
+          {talking && <span className="nova-mouth" aria-hidden="true" />}
         </span>
       </span>
       {(trick === "hearts" || trick === "wink") && <span className="nova-hearts" aria-hidden="true">💗</span>}
@@ -341,8 +346,8 @@ export default function NovaAiButton() {
         className={`group flex flex-col items-center touch-none select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
         <span className={`block transition-transform duration-200 ${dragging ? "scale-105" : ""}`}>
-          <span className="block sm:hidden"><NovaAvatar size={124} follow talking={showBubble && !open} trick={open || dragging ? "" : trick} /></span>
-          <span className="hidden sm:block"><NovaAvatar size={142} follow talking={showBubble && !open} trick={open || dragging ? "" : trick} /></span>
+          <span className="block sm:hidden"><NovaAvatar size={92} follow talking={(showBubble && !open) || (open && typing)} trick={open || dragging ? "" : trick} /></span>
+          <span className="hidden sm:block"><NovaAvatar size={104} follow talking={(showBubble && !open) || (open && typing)} trick={open || dragging ? "" : trick} /></span>
         </span>
         <span className="-mt-2 flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold shadow-[0_10px_24px_-8px_rgba(76,29,149,.55)] ring-1 ring-violet-200" style={{ backgroundColor: "#ffffff", color: "#171233" }}>
           Nova AI <span className="flex items-center gap-1 text-[10px] font-bold" style={{ color: "#059669" }}><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Online</span>
@@ -354,7 +359,15 @@ export default function NovaAiButton() {
         .nova-follow{display:block;height:100%;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg));transform-origin:50% 92%;will-change:transform}
         .nova-sway{display:block;position:relative;height:100%;animation:nova-sway 5.2s ease-in-out infinite;transform-origin:50% 94%}
         .nova-breathe{animation:nova-breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
-        .nova-lid{position:absolute;top:27.5%;width:5.6%;height:4.4%;transform:translate(-50%,-50%) scaleY(0);border-radius:50%;background:#efdcba;animation:nova-blink 4.6s infinite;pointer-events:none}
+        .nova-layer{position:absolute;inset:0;height:100%;width:100%}
+        .nova-head{clip-path:inset(0 17% 55% 17%);transform-origin:50% 42%;animation:nova-head 4.8s ease-in-out infinite}
+        .nova-arm-l{clip-path:inset(39% 79% 16% 0);transform-origin:88% 42%;animation:nova-arm 3.6s ease-in-out infinite}
+        .nova-arm-r{clip-path:inset(39% 0 16% 79%);transform-origin:12% 42%;animation:nova-arm 3.6s ease-in-out -1.8s infinite reverse}
+        .nova-mouth{position:absolute;left:50.2%;top:30.6%;width:7%;height:3.4%;transform:translate(-50%,-50%);border-radius:50%;background:#7c3f3a;box-shadow:inset 0 -2px 2px rgba(255,150,150,.8);animation:nova-mouth .28s ease-in-out infinite alternate;pointer-events:none}
+        @keyframes nova-head{0%,100%{transform:rotate(-1.8deg) translateY(0)}30%{transform:rotate(1.4deg) translateY(-1.5px)}65%{transform:rotate(.6deg) translateY(.5px)}}
+        @keyframes nova-arm{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.6deg) translateY(-1px)}}
+        @keyframes nova-mouth{from{transform:translate(-50%,-50%) scale(.75,.35)}to{transform:translate(-50%,-46%) scale(1,1)}}
+        .nova-lid{position:absolute;top:27%;width:5.6%;height:4.4%;transform:translate(-50%,-50%) scaleY(0);border-radius:50%;background:#efdcba;animation:nova-blink 4.6s infinite;pointer-events:none}
         .nova-talking-bob{animation:nova-talk-bob .42s ease-in-out infinite alternate}
         .nova-hearts,.nova-sparkles{position:absolute;top:2%;right:-6%;font-size:22px;animation:nova-pop 1s ease-in-out infinite alternate}
         .nova-zzz{position:absolute;top:0;right:-4%;font-size:15px;font-weight:800;color:#7c3aed;animation:nova-pop 1.2s ease-in-out infinite alternate}
@@ -379,7 +392,7 @@ export default function NovaAiButton() {
         @keyframes nova-yawn{0%,100%{transform:scale(1)}35%{transform:scale(1.04,.94) rotate(-3deg)}65%{transform:scale(.98,1.03) rotate(2deg)}}
         @keyframes nova-wink-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg) translateY(-4px)}}
         @keyframes nova-hop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.03)}70%{transform:translateY(0) scale(.97,1.02)}}
-        @media (prefers-reduced-motion: reduce){.nova-ground,.nova-sway,.nova-breathe,.nova-lid,.nova-talking-bob,.nova-hearts,.nova-sparkles,.nova-zzz,[class*="nova-trick-"]{animation:none !important}}
+        @media (prefers-reduced-motion: reduce){.nova-layer,.nova-mouth,.nova-ground,.nova-sway,.nova-breathe,.nova-lid,.nova-talking-bob,.nova-hearts,.nova-sparkles,.nova-zzz,[class*="nova-trick-"]{animation:none !important}}
       `}</style>
     </div>
   );

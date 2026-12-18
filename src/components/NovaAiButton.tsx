@@ -21,7 +21,7 @@ interface Msg {
 }
 
 /** Truly live Nova avatar — animated SVG mini cute rabbit doctor: long ears wiggle, blinks, pupils follow pointer, waves paw, talks, nose wiggle, hops. */
-function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean }) {
+function NovaAvatar({ size = 56, ring = true, talking = false, follow = false, trick = "" }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean; trick?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!follow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -44,7 +44,7 @@ function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }:
   return (
     <span ref={ref} className="relative inline-flex shrink-0" style={{ width: size, height: size }} aria-hidden="true">
       {ring && <span className="absolute inset-0 rounded-full bg-violet-400/50 motion-safe:animate-ping" />}
-      <span className="nova-live relative block h-full w-full overflow-visible rounded-full shadow-[0_14px_30px_-10px_rgba(109,40,217,.75)] ring-[3px] ring-white" style={{ background: "radial-gradient(circle at 35% 22%,#fdf2f8,#fbcfe8 55%,#c4b5fd 105%)" }}>
+      <span className={`nova-live ${trick ? `nova-trick-${trick}` : ""} relative block h-full w-full overflow-visible rounded-full shadow-[0_14px_30px_-10px_rgba(109,40,217,.75)] ring-[3px] ring-white`} style={{ background: "radial-gradient(circle at 35% 22%,#fdf2f8,#fbcfe8 55%,#c4b5fd 105%)" }}>
         <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label="Nova AI rabbit assistant">
           <circle className="nova-tail" cx="84" cy="84" r="10" fill="#ffffff" opacity=".95" />
           <g className="nova-head">
@@ -61,7 +61,7 @@ function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }:
             <ellipse cx="50" cy="64" rx="35" ry="30" fill="#ffffff" />
             <ellipse cx="50" cy="76" rx="19" ry="13" fill="#fff7fb" />
             <g className="nova-eyes">
-              <ellipse cx="37" cy="61" rx="6.8" ry="8.6" fill="#2e1065" /><ellipse cx="63" cy="61" rx="6.8" ry="8.6" fill="#2e1065" />
+              <ellipse cx="37" cy="61" rx="6.8" ry="8.6" fill="#2e1065" /><ellipse className="nova-eye-r" cx="63" cy="61" rx="6.8" ry="8.6" fill="#2e1065" />
               <g className="nova-pupils"><circle cx="37" cy="62" r="3.4" fill="#7c3aed" /><circle cx="63" cy="62" r="3.4" fill="#7c3aed" /><circle cx="39.2" cy="58.2" r="2" fill="#fff" /><circle cx="65.2" cy="58.2" r="2" fill="#fff" /><circle cx="34.8" cy="64.5" r="1.1" fill="#fbcfe8" /><circle cx="60.8" cy="64.5" r="1.1" fill="#fbcfe8" /></g>
               <path d="M30.5 54.5 q-3.5 -2.5 -6 -1.5 M69.5 54.5 q3.5 -2.5 6 -1.5" stroke="#2e1065" strokeWidth="2" fill="none" strokeLinecap="round" />
             </g>
@@ -73,6 +73,10 @@ function NovaAvatar({ size = 56, ring = true, talking = false, follow = false }:
           </g>
           <path d="M31 90 q19 9 38 0" stroke="#7c3aed" strokeWidth="4" fill="none" strokeLinecap="round" /><circle cx="69" cy="91" r="5" fill="#ec4899" stroke="#fff" strokeWidth="2" />
           <g className="nova-paw"><ellipse cx="87" cy="48" rx="7.5" ry="11" fill="#ffffff" transform="rotate(22 87 48)" /><ellipse cx="87" cy="50" rx="3.4" ry="4.4" fill="#f9a8d4" /><circle cx="82.5" cy="41" r="2.2" fill="#f9a8d4" /><circle cx="87.5" cy="39.5" r="2.2" fill="#f9a8d4" /><circle cx="92" cy="42" r="2.2" fill="#f9a8d4" /></g>
+          <g className="nova-paw-l"><ellipse cx="13" cy="52" rx="7" ry="10.5" fill="#ffffff" transform="rotate(-22 13 52)" /><ellipse cx="13" cy="54" rx="3.2" ry="4.2" fill="#f9a8d4" /><circle cx="8.5" cy="45.5" r="2.1" fill="#f9a8d4" /><circle cx="13" cy="44" r="2.1" fill="#f9a8d4" /><circle cx="17.5" cy="46.5" r="2.1" fill="#f9a8d4" /></g>
+          {(trick === "hearts" || trick === "wink") && (<g className="nova-hearts" fill="#ec4899"><path d="M18 34 c-3-4-10-1-8 4 c1 4 5 6 8 9 c3-3 7-5 8-9 c2-5-5-8-8-4Z" /><path d="M84 26 c-2.4-3.2-8-.8-6.4 3.2 c.8 3.2 4 4.8 6.4 7.2 c2.4-2.4 5.6-4 6.4-7.2 C92 25.2 86.4 22.8 84 26Z" fill="#f472b6" /></g>)}
+          {(trick === "dance" || trick === "spin") && (<g className="nova-sparkles" fill="#f59e0b"><path d="M14 22 l1.8 4.2 L20 28 l-4.2 1.8 L14 34 l-1.8-4.2 L8 28 l4.2-1.8Z" /><path d="M88 62 l1.5 3.5 L93 67 l-3.5 1.5 L88 72 l-1.5-3.5 L83 67 l3.5-1.5Z" fill="#a855f7" /></g>)}
+          {trick === "yawn" && (<g className="nova-zzz" fill="#7c3aed" fontFamily="inherit" fontWeight="800"><text x="76" y="30" fontSize="13">z</text><text x="85" y="20" fontSize="16">Z</text></g>)}
         </svg>
       </span>
       <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-400 ring-2 ring-white"><span className="absolute inset-0 rounded-full bg-emerald-400 motion-safe:animate-ping" /></span>
@@ -93,6 +97,21 @@ export default function NovaAiButton() {
   ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+  // Nova dustami: playful idle tricks, one every few seconds.
+  const [trick, setTrick] = useState("");
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tricks = ["spin", "dance", "peek", "wink", "hearts", "chase", "yawn", "bothpaws"];
+    let i = Math.floor(Math.random() * tricks.length);
+    let clear: ReturnType<typeof setTimeout>;
+    const cycle = setInterval(() => {
+      if (document.hidden) return;
+      setTrick(tricks[i++ % tricks.length]);
+      clear = setTimeout(() => setTrick(""), 2400);
+    }, 7000);
+    const first = setTimeout(() => { setTrick("dance"); clear = setTimeout(() => setTrick(""), 2400); }, 2500);
+    return () => { clearInterval(cycle); clearTimeout(first); clearTimeout(clear); };
+  }, []);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Draggable Nova: pos = container top-left in px, null = default bottom-right.
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -334,7 +353,7 @@ export default function NovaAiButton() {
         aria-expanded={open}
         className={`group flex items-center gap-2.5 rounded-full p-1.5 sm:py-1.5 sm:pl-1.5 sm:pr-5 shadow-[0_18px_38px_-12px_rgba(109,40,217,.65)] ring-1 ring-violet-200 transition hover:-translate-y-1 touch-none select-none ${dragging ? "cursor-grabbing scale-105" : "cursor-grab motion-safe:animate-[nova-bounce_2.6s_ease-in-out_infinite]"}`} style={{ backgroundColor: "#ffffff", color: "#171233" }}
       >
-        <span className="block origin-center scale-[0.85] sm:scale-100"><NovaAvatar size={52} follow talking={showBubble && !open} /></span>
+        <span className="block origin-center scale-[0.85] sm:scale-100"><NovaAvatar size={52} follow talking={showBubble && !open} trick={open || dragging ? "" : trick} /></span>
         <span className="hidden text-left leading-tight sm:block">
           <span className="block text-sm font-extrabold" style={{ color: "#171233" }}>Nova AI</span>
           <span className="flex items-center gap-1 text-[11px] font-bold" style={{ color: "#059669" }}><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online — ask me</span>
@@ -362,7 +381,33 @@ export default function NovaAiButton() {
         @keyframes nova-tail { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(9deg)} }
         @keyframes nova-talk { from{transform:scaleY(.45)} to{transform:scaleY(1.9)} }
         @keyframes nova-jump { 0%,86%,100%{transform:translateY(0) scale(1)} 89%{transform:translateY(2px) scale(.97)} 92%{transform:translateY(-9px) scale(1.04)} 95%{transform:translateY(0) scale(.98)} }
-        @media (prefers-reduced-motion: reduce) { .nova-live,.nova-head,.nova-eyes,.nova-paw,.nova-ear-l,.nova-ear-r,.nova-tail,.nova-nose,.nova-talking { animation: none !important; } }
+        .nova-paw-l { opacity: 0; transform-origin: 19px 62px; }
+        .nova-trick-spin { animation: nova-spin 1.1s cubic-bezier(.34,1.4,.4,1) 1; }
+        .nova-trick-dance { animation: nova-dance .45s ease-in-out 5; }
+        .nova-trick-peek { animation: nova-peek 2.2s ease-in-out 1; }
+        .nova-trick-chase { animation: nova-chase .5s ease-in-out 4; }
+        .nova-trick-yawn { animation: nova-yawn 2.2s ease-in-out 1; }
+        .nova-trick-wink .nova-eye-r { animation: nova-wink .5s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+        .nova-trick-bothpaws .nova-paw-l, .nova-trick-dance .nova-paw-l, .nova-trick-hearts .nova-paw-l { opacity: 1; animation: nova-wave-l .5s ease-in-out infinite; }
+        .nova-trick-bothpaws .nova-paw { animation-duration: .5s; }
+        .nova-trick-yawn .nova-mouth { animation: nova-yawn-mouth 2.2s ease-in-out 1; }
+        .nova-trick-yawn .nova-eyes { animation: nova-sleepy 2.2s ease-in-out 1; }
+        .nova-trick-peek .nova-ear-l { animation: nova-ear-flop 2.2s ease-in-out 1; }
+        .nova-trick-peek .nova-ear-r { animation: nova-ear-flop-r 2.2s ease-in-out 1; }
+        .nova-hearts, .nova-sparkles, .nova-zzz { animation: nova-pop 1.2s ease-in-out infinite alternate; transform-origin: 50px 40px; }
+        @keyframes nova-spin { 0%{transform:rotate(0) translateY(0)} 35%{transform:rotate(180deg) translateY(-10px) scale(1.06)} 70%{transform:rotate(330deg) translateY(-4px)} 100%{transform:rotate(360deg) translateY(0)} }
+        @keyframes nova-dance { 0%,100%{transform:rotate(-7deg) translateY(0)} 50%{transform:rotate(7deg) translateY(-7px) scale(1.04)} }
+        @keyframes nova-peek { 0%,100%{transform:translateY(0) rotate(0)} 25%{transform:translateY(9px) rotate(-5deg) scale(.96)} 55%{transform:translateY(-3px) rotate(4deg)} 75%{transform:translateY(6px) rotate(-3deg)} }
+        @keyframes nova-chase { 0%,100%{transform:translateX(0) rotate(0)} 25%{transform:translateX(-6px) rotate(-10deg)} 75%{transform:translateX(6px) rotate(10deg)} }
+        @keyframes nova-yawn { 0%,100%{transform:scale(1)} 30%{transform:scale(1.03,.96) rotate(-3deg)} 60%{transform:scale(.98,1.02) rotate(2deg)} }
+        @keyframes nova-yawn-mouth { 0%,100%{transform:scale(1)} 35%,65%{transform:scale(1.7,2.6)} }
+        @keyframes nova-sleepy { 0%,100%{transform:scaleY(1)} 35%,70%{transform:scaleY(.25)} }
+        @keyframes nova-wink { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.08)} }
+        @keyframes nova-wave-l { 0%,100%{transform:rotate(0)} 50%{transform:rotate(26deg)} }
+        @keyframes nova-ear-flop { 0%,100%{transform:rotate(0)} 40%{transform:rotate(-38deg)} }
+        @keyframes nova-ear-flop-r { 0%,100%{transform:rotate(0)} 40%{transform:rotate(38deg)} }
+        @keyframes nova-pop { from{transform:scale(.85);opacity:.75} to{transform:scale(1.12);opacity:1} }
+        @media (prefers-reduced-motion: reduce) { .nova-live,.nova-head,.nova-eyes,.nova-paw,.nova-paw-l,.nova-ear-l,.nova-ear-r,.nova-tail,.nova-nose,.nova-talking,.nova-hearts,.nova-sparkles,.nova-zzz { animation: none !important; } }
       `}</style>
     </div>
   );

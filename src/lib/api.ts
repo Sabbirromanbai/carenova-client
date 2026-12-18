@@ -18,17 +18,29 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
     const token = getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
   }
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${path}`, {
-      method: opts.method || "GET",
-      headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 60000),
-    });
-  } catch {
-    throw new Error("Server is unreachable right now. Please check your connection and try again.");
+  // Render free tier sleeps when idle: first request can fail/timeout while it
+  // wakes (~30-60s). Retry safe GETs with backoff so users never see a false
+  // "Server is unreachable" toast during wake-up.
+  const method = opts.method || "GET";
+  const attempts = method === "GET" ? 4 : 1;
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, [1500, 4000, 8000][attempt - 1]));
+    try {
+      res = await fetch(`${API_URL}${path}`, {
+        method,
+        headers,
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 60000),
+      });
+      if (![502, 503, 504].includes(res.status) || attempt === attempts - 1) break;
+    } catch {
+      if (attempt === attempts - 1) {
+        throw new Error("Server is unreachable right now. Please check your connection and try again.");
+      }
+    }
   }
+  if (!res) throw new Error("Server is unreachable right now. Please check your connection and try again.");
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
     const err = new Error((data.message as string) || `Request failed (${res.status})`) as Error & { status?: number };

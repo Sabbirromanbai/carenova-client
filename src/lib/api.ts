@@ -9,6 +9,7 @@ interface ApiOptions {
   method?: string;
   body?: unknown;
   auth?: boolean;
+  timeoutMs?: number;
 }
 
 export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
@@ -23,7 +24,7 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
       method: opts.method || "GET",
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 60000),
     });
   } catch {
     throw new Error("Server is unreachable right now. Please check your connection and try again.");

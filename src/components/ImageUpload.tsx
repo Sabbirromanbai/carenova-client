@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { inputCls, labelCls } from "@/components/ui";
 import { api, errMsg } from "@/lib/api";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 12 * 1024 * 1024; // original; compressed before upload
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 interface UploadResult {
@@ -22,6 +22,27 @@ function readAsDataUrl(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("Could not read the selected file."));
     reader.readAsDataURL(file);
   });
+}
+
+
+/** Resize to max 512px JPEG (~40-80 KB) so upload is fast on mobile data. */
+async function compressImage(file: File): Promise<string> {
+  if (file.type === "image/gif" && file.size < 1024 * 1024) return readAsDataUrl(file);
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 512 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    canvas.height = Math.max(1, Math.round(bmp.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return readAsDataUrl(file);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.82);
+  } catch {
+    return readAsDataUrl(file);
+  }
 }
 
 /**
@@ -56,19 +77,27 @@ export default function ImageUpload({
       return;
     }
     if (file.size > MAX_BYTES) {
-      toast.warning("Image is too large. Maximum size is 5 MB.");
+      toast.warning("Image is too large. Maximum size is 12 MB.");
       return;
     }
     setImgError(false);
     setLocalPreview(URL.createObjectURL(file));
     setUploading(true);
     try {
-      const dataUrl = await readAsDataUrl(file);
-      const data = await api<UploadResult>("/api/upload/image", {
-        method: "POST",
-        auth: false, // register page uploads before login; endpoint is rate-limited
-        body: { image: dataUrl, name: file.name },
-      });
+      const dataUrl = await compressImage(file);
+      const upload = () =>
+        api<UploadResult>("/api/upload/image", {
+          method: "POST",
+          auth: false, // register page uploads before login; endpoint is rate-limited
+          timeoutMs: 20000,
+          body: { image: dataUrl, name: file.name },
+        });
+      let data: UploadResult;
+      try {
+        data = await upload();
+      } catch {
+        data = await upload(); // one automatic retry
+      }
       onChange(data.url);
       setLocalPreview("");
       toast.success("Photo uploaded successfully.");
@@ -150,8 +179,8 @@ export default function ImageUpload({
           </div>
           <p className="mt-1.5 text-[11px] font-semibold leading-relaxed text-[#6b5f96]">
             {uploading
-              ? "Uploading your photo to ImgBB…"
-              : "JPG, PNG, WebP or GIF, up to 5 MB. Hosted on ImgBB."}
+              ? "Uploading your photo…"
+              : "JPG, PNG, WebP or GIF — auto-compressed for fast upload."}
           </p>
         </div>
       </div>

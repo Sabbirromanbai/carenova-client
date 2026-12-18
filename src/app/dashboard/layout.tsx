@@ -169,7 +169,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Avatar name={user.name} image={user.image} size="h-10 w-10 text-xs" />
           </div>
         </header>
-        <main className="relative mx-auto max-w-6xl px-4 py-8 sm:px-7 lg:py-10">
+        <main className="relative mx-auto max-w-6xl overflow-x-clip px-4 py-8 sm:px-7 lg:py-10">
           <div className="blob pointer-events-none absolute -right-24 top-0 h-64 w-64 rounded-full bg-pink-300/30" />
           <div className="relative">{children}</div>
         </main>

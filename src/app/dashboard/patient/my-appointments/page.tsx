@@ -62,7 +62,7 @@ export default function MyAppointments() {
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#171233] sm:text-4xl">My <span className="grad-text">Appointments</span></h1>
           <p className="mt-1.5 font-medium text-[#554a7d]">Track status, pay pending fees, join online visits and view prescriptions.</p>
         </div>
-        <Link href="/find-specialists" className="grad-btn flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold text-white">
+        <Link href="/find-specialists" className="grad-btn flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold text-white sm:w-auto">
           <Search className="h-4.5 w-4.5" /> Book new appointment
         </Link>
       </div>
@@ -72,6 +72,44 @@ export default function MyAppointments() {
           sub="When you book a specialist, your appointments will appear here with status, payment and prescription details."
           action={<Link href="/find-specialists" className="grad-btn inline-block rounded-full px-7 py-3.5 text-sm font-extrabold text-white">Find a specialist</Link>} />
       ) : (
+        <>
+        <div className="space-y-4 md:hidden">
+          {items.map((a) => (
+            <article key={a._id} className="card-shadow overflow-hidden rounded-[1.75rem] bg-white p-5 ring-1 ring-violet-100">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="truncate font-display text-lg font-extrabold text-[#171233]">{a.doctorName || "Specialist"}</h2>
+                  <p className="mt-0.5 text-sm font-bold text-[#6b5f96]">{a.department}{a.bookingRef ? ` · ${a.bookingRef}` : ""}</p>
+                </div>
+                <span className="shrink-0 rounded-2xl bg-violet-50 px-3 py-2 text-sm font-extrabold text-violet-800">{taka(a.fee)}</span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 rounded-3xl bg-violet-50/70 p-4 text-sm">
+                <div><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a7fb5]">Date</p><p className="mt-1 font-extrabold text-[#171233]">{fmtDate(a.date)}</p></div>
+                <div><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a7fb5]">Time</p><p className="mt-1 font-extrabold text-[#171233]">{fmtTime(a.startTime)}{a.endTime ? ` – ${fmtTime(a.endTime)}` : ""}</p></div>
+                <div><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a7fb5]">Mode</p><p className="mt-1 font-extrabold text-[#171233]">{a.mode}</p></div>
+                <div><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a7fb5]">Payment</p><div className="mt-1"><StatusPill status={a.paymentStatus} /></div></div>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <StatusPill status={a.status} />
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2 [&>button]:min-h-11 [&>button]:flex-1 [&>button]:justify-center">
+                {a.paymentStatus === "Unpaid" && a.status === "Pending" && (
+                  <button disabled={busy} onClick={() => payNow(a)} className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-4 py-2.5 text-sm font-extrabold text-white shadow disabled:opacity-60"><CreditCard className="h-4 w-4" /> Pay now</button>
+                )}
+                {a.status === "Confirmed" && a.mode === "Online" && (
+                  <button onClick={() => setJoinTarget(a)} className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-white shadow"><Video className="h-4 w-4" /> Join</button>
+                )}
+                {a.prescription && (a.prescription.diagnosis || a.prescription.medicines) && (
+                  <button onClick={() => setRxTarget(a)} className="flex items-center gap-1.5 rounded-full bg-violet-100 px-4 py-2.5 text-sm font-extrabold text-violet-800"><FileText className="h-4 w-4" /> Prescription</button>
+                )}
+                {a.status === "Pending" && (
+                  <button onClick={() => setCancelTarget(a)} className="flex items-center gap-1.5 rounded-full bg-rose-50 px-4 py-2.5 text-sm font-extrabold text-rose-600 ring-1 ring-rose-200"><XCircle className="h-4 w-4" /> Cancel</button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="hidden md:block">
         <Panel title={`All appointments (${items.length})`} sub="Pending appointments can be cancelled free of charge">
           <TableWrap head={["Doctor", "Date & Time", "Mode", "Fee", "Status", "Payment", "Actions"]}>
             {items.map((a) => (
@@ -113,6 +151,9 @@ export default function MyAppointments() {
             ))}
           </TableWrap>
         </Panel>
+
+        </div>
+        </>
       )}
 
       <ConfirmModal

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
-const MESSAGES = ["Hi 👋", "Need help?"];
+const MESSAGES = ["Hi 👋", "আমাকে জিজ্ঞেস করুন", "কী সমস্যা?", "Need a doctor?"];
 
 /** Animated floating Nova AI button — always visible on every page. */
 export default function NovaAiButton() {

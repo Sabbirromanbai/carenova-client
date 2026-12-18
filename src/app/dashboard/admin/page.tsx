@@ -44,7 +44,7 @@ export default function AdminOverview() {
       {loading ? <Spinner label="Loading platform analytics…" /> : (
         <>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard icon={<Wallet className="h-6 w-6" />} label="Total revenue" value={taka(data.totalRevenue || 0)} sub="SSLCommerz collections" tint="from-emerald-500 to-teal-500" />
+            <StatCard icon={<Wallet className="h-6 w-6" />} label="Total revenue" value={taka(data.totalRevenue || 0)} sub="Stripe collections" tint="from-emerald-500 to-teal-500" />
             <StatCard icon={<Users className="h-6 w-6" />} label="Total users" value={data.totalUsers ?? 0} sub="Patients, doctors & admins" tint="from-blue-600 to-cyan-500" delay={0.06} />
             <StatCard icon={<Stethoscope className="h-6 w-6" />} label="Total doctors" value={data.totalDoctors ?? 0} sub="Registered specialists" tint="from-violet-600 to-purple-500" delay={0.12} />
             <StatCard icon={<CalendarClock className="h-6 w-6" />} label="Appointments" value={data.totalAppointments ?? 0} sub={`${data.activeAppointments ?? 0} currently active`} tint="from-fuchsia-500 to-pink-500" delay={0.18} />
@@ -83,7 +83,7 @@ export default function AdminOverview() {
             {[
               { href: "/dashboard/admin/verification", icon: BadgeCheck, title: "Doctor Verification", desc: "Approve pending specialists and manage verified badges." },
               { href: "/dashboard/admin/users", icon: Users, title: "User Management", desc: "Change roles and suspend accounts when needed." },
-              { href: "/dashboard/admin/transactions", icon: Wallet, title: "Transaction Audit", desc: "Audit every SSLCommerz payment, Paid and Unpaid." },
+              { href: "/dashboard/admin/transactions", icon: Wallet, title: "Transaction Audit", desc: "Audit every Stripe payment, Paid and Unpaid." },
             ].map((c) => (
               <Link key={c.href} href={c.href} className="card-shadow group rounded-[1.75rem] bg-white p-6 ring-1 ring-violet-100 transition hover:-translate-y-1">
                 <span className="inline-flex rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white shadow-lg"><c.icon className="h-6 w-6" /></span>

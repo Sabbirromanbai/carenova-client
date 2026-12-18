@@ -35,7 +35,7 @@ export default function AdminTransactions() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#171233] sm:text-4xl">Transaction <span className="grad-text">Audit</span></h1>
-        <p className="mt-1.5 font-medium text-[#554a7d]">Full SSLCommerz audit trail — every Paid and Unpaid transaction.</p>
+        <p className="mt-1.5 font-medium text-[#554a7d]">Full Stripe audit trail — every Paid and Unpaid transaction.</p>
       </div>
 
       {loading ? <Spinner label="Loading transaction audit…" /> : (
@@ -64,7 +64,7 @@ export default function AdminTransactions() {
           {filtered.length === 0 ? (
             <EmptyState icon={<ReceiptText className="h-7 w-7" />} title="No transactions found" sub="Gateway transactions will appear here for audit as patients check out." />
           ) : (
-            <Panel title="Gateway transactions" sub="SSLCommerz sandbox & live collections">
+            <Panel title="Gateway transactions" sub="Stripe test-mode collections">
               <TableWrap head={["Transaction ID", "Booking / Doctor", "Gateway", "Date", "Amount", "Status"]}>
                 {filtered.map((p, i) => (
                   <tr key={p._id || p.transactionId || i} className="border-b border-violet-50 transition hover:bg-violet-50/60">
@@ -73,7 +73,7 @@ export default function AdminTransactions() {
                       <div className="font-extrabold text-[#171233]">{p.bookingRef || p.appointment?.bookingRef || "Consultation"}</div>
                       <div className="text-xs font-bold text-[#6b5f96]">{p.doctorName || p.appointment?.doctorName || ""}</div>
                     </td>
-                    <td className={tdCls}>{p.gateway || "SSLCommerz"}{p.method ? <div className="text-xs font-bold text-[#6b5f96]">{p.method}</div> : null}</td>
+                    <td className={tdCls}>{p.gateway || "Stripe"}{p.method ? <div className="text-xs font-bold text-[#6b5f96]">{p.method}</div> : null}</td>
                     <td className={tdCls}>{fmtDate(p.createdAt)}</td>
                     <td className={`${tdCls} font-extrabold text-[#171233]`}>{taka(p.amount)}</td>
                     <td className={tdCls}><StatusPill status={statusOf(p)} /></td>

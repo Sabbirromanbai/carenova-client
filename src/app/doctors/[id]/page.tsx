@@ -311,7 +311,7 @@ export default function DoctorDetail({ params }: { params: Promise<{ id: string 
                     {booking ? "Reserving your slot…" : `Confirm & Pay ${taka(selected?.fee ?? doctor.fee)}`}
                   </button>
                   <p className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#6b5f96]">
-                    <ShieldCheck className="h-4 w-4 text-emerald-500" /> Secure SSLCommerz checkout · bKash, Nagad, Rocket &amp; cards
+                    <ShieldCheck className="h-4 w-4 text-emerald-500" /> Secure Stripe checkout · cards
                   </p>
                 </div>
               </div>

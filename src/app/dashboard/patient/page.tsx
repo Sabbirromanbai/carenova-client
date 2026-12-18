@@ -52,7 +52,7 @@ export default function PatientOverview() {
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard icon={<CalendarClock className="h-6 w-6" />} label="Upcoming appointments" value={upcoming.length} sub="Pending & confirmed visits" tint="from-blue-600 to-cyan-500" />
             <StatCard icon={<CalendarCheck2 className="h-6 w-6" />} label="Completed consultations" value={completed.length} sub="With digital prescriptions" tint="from-violet-600 to-purple-500" delay={0.06} />
-            <StatCard icon={<Wallet className="h-6 w-6" />} label="Total paid" value={taka(spent)} sub="Via SSLCommerz checkout" tint="from-fuchsia-500 to-pink-500" delay={0.12} />
+            <StatCard icon={<Wallet className="h-6 w-6" />} label="Total paid" value={taka(spent)} sub="Via Stripe checkout" tint="from-fuchsia-500 to-pink-500" delay={0.12} />
             <StatCard icon={<Heart className="h-6 w-6" />} label="Saved specialists" value={saved.length} sub="Your trusted doctors" tint="from-rose-500 to-pink-500" delay={0.18} />
           </div>
 
@@ -69,14 +69,19 @@ export default function PatientOverview() {
               ) : (
                 <ul className="list-stagger space-y-3">
                   {upcoming.slice(0, 4).map((a) => (
-                    <li key={a._id} className="flex flex-wrap items-center gap-3 rounded-3xl bg-violet-50 px-4.5 py-4 ring-1 ring-violet-100">
-                      <span className="rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><CalendarClock className="h-5 w-5" /></span>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-extrabold text-[#171233]">{a.doctorName || "Specialist"} <span className="font-bold text-[#6b5f96]">· {a.department}</span></div>
-                        <div className="text-sm font-semibold text-[#6b5f96]">{fmtDate(a.date)} · {fmtTime(a.startTime)} · {a.mode}</div>
+                    <li key={a._id} className="rounded-3xl bg-violet-50 px-4 py-4 ring-1 ring-violet-100 sm:px-5">
+                      <div className="flex items-start gap-3">
+                        <span className="shrink-0 rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 p-3 text-white"><CalendarClock className="h-5 w-5" /></span>
+                        <div className="min-w-0 flex-1">
+                          <div className="break-words font-extrabold leading-snug text-[#171233]">{a.doctorName || "Specialist"}</div>
+                          <div className="text-sm font-bold text-[#6b5f96]">{a.department}</div>
+                          <div className="mt-1 text-sm font-semibold text-[#6b5f96]">{fmtDate(a.date)} · {fmtTime(a.startTime)} · {a.mode}</div>
+                        </div>
                       </div>
-                      <StatusPill status={a.status} />
-                      <StatusPill status={a.paymentStatus} />
+                      <div className="mt-3 flex flex-wrap gap-2 pl-[60px]">
+                        <StatusPill status={a.status} />
+                        <StatusPill status={a.paymentStatus} />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -113,7 +118,7 @@ export default function PatientOverview() {
 
           {appointments.length === 0 && (
             <EmptyState icon={<CalendarCheck2 className="h-7 w-7" />} title="Your care journey starts here"
-              sub="Book your first consultation with a verified specialist — online or in-person, paid securely with bKash, Nagad or card."
+              sub="Book your first consultation with a verified specialist — online or in-person, paid securely by card via Stripe."
               action={<Link href="/find-specialists" className="grad-btn inline-block rounded-full px-7 py-3.5 text-sm font-extrabold text-white">Browse specialists</Link>} />
           )}
         </>

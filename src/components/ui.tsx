@@ -146,7 +146,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
             initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 30, scale: 0.97 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`max-h-[92vh] w-full overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl sm:p-8 ${wide ? "max-w-2xl" : "max-w-lg"}`}
+            className={`max-h-[92vh] w-full overflow-y-auto rounded-[2rem] bg-white px-6 pt-6 pb-24 shadow-2xl sm:p-8 ${wide ? "max-w-2xl" : "max-w-lg"}`}
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <h3 className="font-display text-xl font-extrabold text-[#171233]">{title}</h3>

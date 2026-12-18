@@ -19,7 +19,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 export function Marquee() {
-  const items = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Orthopedics", "General Medicine", "Online Consultation", "Verified Doctors", "SSLCommerz Payment", "AI Health Triage"];
+  const items = ["Cardiology", "Neurology", "Pediatrics", "Dermatology", "Orthopedics", "General Medicine", "Online Consultation", "Verified Doctors", "Stripe Payment", "AI Health Triage"];
   const row = [...items, ...items];
   return (
     <div className="grad-anim marquee-mask relative -rotate-1 overflow-hidden py-3.5 shadow-xl">
@@ -167,7 +167,7 @@ export function HowItWorks() {
   const steps = [
     { icon: SearchCheck, title: "Find Your Doctor", desc: "Search by department, symptom, city or fee — or let AI triage guide you.", tint: "from-blue-600 to-cyan-500" },
     { icon: CalendarCheck2, title: "Pick a Real-Time Slot", desc: "See live availability and lock your time instantly. No double booking, ever.", tint: "from-violet-600 to-purple-500" },
-    { icon: CreditCard, title: "Pay Securely", desc: "bKash, Nagad, Rocket or card through SSLCommerz with instant digital receipt.", tint: "from-fuchsia-500 to-pink-500" },
+    { icon: CreditCard, title: "Pay Securely", desc: "Card payment through Stripe with instant digital receipt.", tint: "from-fuchsia-500 to-pink-500" },
     { icon: Video, title: "Get Consultation", desc: "Meet online by video or in-person at the clinic. Prescription saved to your account.", tint: "from-emerald-500 to-teal-500" },
   ];
   return (

@@ -12,7 +12,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "CareNova — Smart Care. Better Health.",
-  description: "Book verified specialist doctors in Bangladesh — in-person and online. AI health triage, real-time slots, secure SSLCommerz payment.",
+  description: "Book verified specialist doctors in Bangladesh — in-person and online. AI health triage, real-time slots, secure Stripe payment.",
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
 

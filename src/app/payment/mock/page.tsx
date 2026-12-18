@@ -94,7 +94,7 @@ function MockCheckout() {
   const router = useRouter();
   const transactionId = params.get("transactionId") || "";
   // Exactly one method is ever selected: a single value, never a set.
-  const [method, setMethod] = useState<PaymentMethodId>("bKash");
+  const [method, setMethod] = useState<PaymentMethodId>("Card");
   const [account, setAccount] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -245,7 +245,7 @@ function MockCheckout() {
                 role="radiogroup"
                 aria-labelledby="payment-method-label"
                 onKeyDown={onGroupKeyDown}
-                className="list-stagger mt-3 grid grid-cols-2 gap-3"
+                className="list-stagger mt-3 grid grid-cols-1 gap-3"
               >
                 {PAYMENT_METHODS.map((m, i) => {
                   const selected = method === m.id;
@@ -409,7 +409,7 @@ function MockCheckout() {
                 <XCircle className="h-4.5 w-4.5" /> Cancel and return to CareNova
               </button>
               <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#6b5f96]">
-                <ShieldCheck className="float-slow h-4 w-4 text-emerald-500" /> Powered by SSLCommerz · PCI-DSS compliant gateway
+                <ShieldCheck className="float-slow h-4 w-4 text-emerald-500" /> Powered by Stripe · PCI-DSS compliant gateway
               </p>
             </div>
           </div>

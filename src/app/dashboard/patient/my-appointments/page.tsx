@@ -33,7 +33,7 @@ export default function MyAppointments() {
     setBusy(true);
     try {
       const pay = await api<{ gatewayUrl: string }>("/api/payments/init", { method: "POST", body: { appointmentId: a._id } });
-      toast.success("Redirecting to secure SSLCommerz checkout…");
+      toast.success("Redirecting to secure Stripe checkout…");
       if (pay.gatewayUrl.startsWith("http")) window.location.href = pay.gatewayUrl;
       else router.push(pay.gatewayUrl);
     } catch (e) {

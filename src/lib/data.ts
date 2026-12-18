@@ -19,7 +19,7 @@ export const testimonials = [
   { name: "Rahima Khatun", place: "Chattogram", text: "My father's cardiology appointment was booked in two minutes. The doctor saw his reports online and the prescription came the same evening. No hospital queue, no hassle.", stars: 5 },
   { name: "Imran Chowdhury", place: "Dhaka", text: "The AI assistant understood my migraine symptoms and sent me to a neurologist directly. Slot, payment, reminder — everything just worked.", stars: 5 },
   { name: "Sharmin Akter", place: "Sylhet", text: "As a new mother, finding a trusted pediatrician at night felt impossible. CareNova showed verified doctors with real reviews and I booked instantly.", stars: 5 },
-  { name: "Abdul Kader", place: "Khulna", text: "Payment by bKash, digital receipt on my phone, and the doctor joined the video call right on time. This is how healthcare should feel.", stars: 5 },
+  { name: "Abdul Kader", place: "Khulna", text: "Payment by card, digital receipt on my phone, and the doctor joined the video call right on time. This is how healthcare should feel.", stars: 5 },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -86,10 +86,10 @@ export const clinics = [
 ];
 
 export const faqs = [
-  { q: "How do I book an appointment on CareNova?", a: "Search for a specialist by department, city or fee, open the doctor's profile, pick an available slot, describe your symptoms briefly, and pay securely online (bKash, Nagad, Rocket or card). You get an instant booking reference and digital receipt." },
+  { q: "How do I book an appointment on CareNova?", a: "Search for a specialist by department, city or fee, open the doctor's profile, pick an available slot, describe your symptoms briefly, and pay securely online by card via Stripe. You get an instant booking reference and digital receipt." },
   { q: "Are the doctors on CareNova verified?", a: "Yes. Every doctor is checked against their BMDC registration number and clinic affiliation by our admin team before their profile goes live. Verified doctors carry the violet Verified badge." },
   { q: "Can I consult a doctor online from home?", a: "Absolutely. Slots marked Online are video consultations — after payment and confirmation, a Join button appears in your dashboard at appointment time. In-Person slots are at the doctor's clinic." },
-  { q: "What payment methods are accepted?", a: "We accept bKash, Nagad, Rocket, and all major debit/credit cards. This demo checkout is a test mode — no real money moves." },
+  { q: "What payment methods are accepted?", a: "We accept all major debit/credit cards through Stripe. This checkout is in test mode — no real money moves." },
   { q: "Can I cancel or reschedule my appointment?", a: "You can cancel a Pending appointment anytime from your patient dashboard. For confirmed appointments, contact our hotline at 09612-345678 and we will help you reschedule with the doctor." },
   { q: "Is the AI Health Assistant a replacement for a doctor?", a: "No. Nova AI only triages your symptoms and recommends the right department and specialists. It does not diagnose or prescribe. In an emergency, always call 999 first." },
   { q: "I am a doctor. How do I join CareNova?", a: "Register with the Doctor / Specialist role, add your department, BMDC number, clinic and fee. Our admin team verifies your credentials, then you can publish slots and manage your patient queue from your dashboard." },

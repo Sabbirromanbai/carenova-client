@@ -27,7 +27,7 @@ export default function AuthShell({ title, sub, children, wide }: { title: strin
               {[
                 { icon: BadgeCheck, text: "BMDC-verified specialists only" },
                 { icon: CalendarClock, text: "Real-time slots — no double booking" },
-                { icon: ShieldCheck, text: "SSLCommerz secure payment & receipts" },
+                { icon: ShieldCheck, text: "Stripe secure payment & receipts" },
                 { icon: Sparkles, text: "Nova AI triage in Bangla & English" },
               ].map((i, idx) => (
                 <motion.li key={i.text} initial={{ opacity: 0, x: -22 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, delay: 0.35 + idx * 0.11, ease: [0.22, 1, 0.36, 1] }} className="group flex items-center gap-3.5 font-bold text-[#3b2d6b]">

@@ -157,7 +157,7 @@ export default function Hero() {
           </motion.div>
 
           <div className="float-slow absolute -top-4 right-6 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-extrabold text-violet-800 shadow-lg">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" /> SSLCommerz Secure
+            <ShieldCheck className="h-4 w-4 text-emerald-500" /> Stripe Secure
           </div>
         </motion.div>
       </div>

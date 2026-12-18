@@ -151,7 +151,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </AnimatePresence>
 
       <div className="min-w-0">
-        <header className="glass sticky top-0 z-30 flex items-center gap-3 px-4 py-3.5 shadow-[0_10px_40px_-22px_rgba(46,16,101,.5)] sm:px-7">
+        <header className="glass sticky top-0 z-30 bg-white/95 dark:bg-[#1e1040]/95 flex items-center gap-3 px-4 py-3.5 shadow-[0_10px_40px_-22px_rgba(46,16,101,.5)] sm:px-7">
           <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="rounded-full bg-white p-2.5 text-violet-800 shadow-sm ring-1 ring-violet-200 lg:hidden">
             <Menu className="h-5 w-5" />
           </button>
@@ -169,7 +169,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Avatar name={user.name} image={user.image} size="h-10 w-10 text-xs" />
           </div>
         </header>
-        <main className="relative mx-auto max-w-6xl overflow-x-clip px-4 py-8 sm:px-7 lg:py-10">
+        <main className="relative mx-auto max-w-6xl overflow-x-clip px-4 pt-8 pb-32 sm:px-7 lg:py-10">
           <div className="blob pointer-events-none absolute -right-24 top-0 h-64 w-64 rounded-full bg-pink-300/30" />
           <div className="relative">{children}</div>
         </main>

@@ -24,7 +24,7 @@ body { background: #f4f1ff; color: #171233; font-family: var(--font-body); overf
 .grad-text { background: linear-gradient(92deg, #2563eb, #6d28d9 45%, #ec4899); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .grad-btn { background: linear-gradient(92deg, #2563eb, #6d28d9 50%, #ec4899); background-size: 160% 100%; transition: background-position .45s ease, transform .25s ease, box-shadow .25s ease; box-shadow: 0 12px 30px -10px rgba(109,40,217,.55); }
 .grad-btn:hover { background-position: 90% 0; transform: translateY(-2px); box-shadow: 0 18px 36px -10px rgba(236,72,153,.55); }
-.glass { background: rgba(255,255,255,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.glass { background: rgba(255,255,255,.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .card-shadow { box-shadow: 0 20px 45px -22px rgba(46,16,101,.35); transition: box-shadow .35s ease, transform .35s ease; }
 .card-shadow:hover { box-shadow: 0 32px 60px -24px rgba(109,40,217,.45); }
 
@@ -42,7 +42,7 @@ body { background: #f4f1ff; color: #171233; font-family: var(--font-body); overf
 html.dark body { background: #120826; color: #ede9ff; }
 html.dark .bg-white { background-color: #1e1040 !important; }
 html.dark .bg-white\/55, html.dark .bg-white\/70, html.dark .bg-white\/80, html.dark .bg-white\/85, html.dark .bg-white\/90 { background-color: rgba(42, 22, 88, .82) !important; }
-html.dark .glass { background: rgba(30, 16, 64, .78); }
+html.dark .glass { background: rgba(30, 16, 64, .94); }
 html.dark .bg-violet-50, html.dark [class*="bg-violet-50/"] { background-color: rgba(76, 29, 149, .35) !important; }
 html.dark .bg-violet-100 { background-color: rgba(109, 40, 217, .4) !important; }
 html.dark [class*="text-[#171233]"], html.dark [class*="text-[#2b2150]"] { color: #f4f0ff !important; }

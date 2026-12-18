@@ -94,6 +94,70 @@ export default function NovaAiButton() {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Draggable Nova: pos = container top-left in px, null = default bottom-right.
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  const clampPos = (x: number, y: number) => {
+    const el = wrapRef.current;
+    const w = el?.offsetWidth ?? 72, h = el?.offsetHeight ?? 72;
+    return {
+      x: Math.max(8, Math.min(x, window.innerWidth - w - 8)),
+      y: Math.max(8, Math.min(y, window.innerHeight - h - 8)),
+    };
+  };
+
+  // Restore saved position (stored as viewport ratios so it survives resize/rotate).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("carenova_nova_pos");
+      if (raw) {
+        const { xr, yr } = JSON.parse(raw) as { xr: number; yr: number };
+        setPos(clampPos(xr * window.innerWidth, yr * window.innerHeight));
+      }
+    } catch { /* ignore */ }
+    const onResize = () => setPos((cur) => (cur ? clampPos(cur.x, cur.y) : cur));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: rect.left, origY: rect.top, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < 7) return; // still a click/tap
+    d.moved = true;
+    setDragging(true);
+    setPos(clampPos(d.origX + dx, d.origY + dy));
+  };
+  const onPointerUp = () => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    setDragging(false);
+    if (d?.moved) {
+      suppressClick.current = true; // drag must not toggle chat
+      setPos((cur) => {
+        if (cur) {
+          try { localStorage.setItem("carenova_nova_pos", JSON.stringify({ xr: cur.x / window.innerWidth, yr: cur.y / window.innerHeight })); } catch { /* ignore */ }
+        }
+        return cur;
+      });
+    }
+  };
+  const resetPos = () => {
+    setPos(null);
+    try { localStorage.removeItem("carenova_nova_pos"); } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -136,7 +200,8 @@ export default function NovaAiButton() {
   };
 
   return (
-    <div style={{ position: "fixed" }} className="bottom-5 right-5 z-[80] flex flex-col items-end gap-2 sm:bottom-6 sm:right-6">
+    <div ref={wrapRef} style={pos ? { position: "fixed", left: pos.x, top: pos.y } : { position: "fixed" }}
+      className={`${pos ? "" : "bottom-4 right-4 sm:bottom-6 sm:right-6"} z-40 flex gap-2 ${pos && pos.y < window.innerHeight / 2 ? "flex-col-reverse" : "flex-col"} ${pos && pos.x < window.innerWidth / 2 ? "items-start" : "items-end"}`}>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -228,19 +293,25 @@ export default function NovaAiButton() {
       </AnimatePresence>
 
       {!open && (
-        <div aria-hidden="true" className={`rounded-2xl rounded-br-sm px-3.5 py-2 text-sm font-extrabold shadow-[0_12px_30px_-10px_rgba(76,29,149,.45)] ring-1 ring-violet-200 transition-all duration-500 motion-reduce:transition-none ${showBubble ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`} style={{ backgroundColor: "#ffffff", color: "#6d28d9" }}>
+        <div aria-hidden="true" className={`hidden rounded-2xl rounded-br-sm px-3.5 py-2 sm:block text-sm font-extrabold shadow-[0_12px_30px_-10px_rgba(76,29,149,.45)] ring-1 ring-violet-200 transition-all duration-500 motion-reduce:transition-none ${showBubble ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`} style={{ backgroundColor: "#ffffff", color: "#6d28d9" }}>
           {MESSAGES[bubble]}
         </div>
       )}
 
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } setOpen((o) => !o); }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onDoubleClick={resetPos}
+        title="Drag to move · Double-tap to reset"
         aria-label={open ? "Close Nova AI chat" : "Chat with Nova AI"}
         aria-expanded={open}
-        className="group flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 shadow-[0_18px_38px_-12px_rgba(109,40,217,.65)] ring-1 ring-violet-200 transition hover:-translate-y-1 motion-safe:animate-[nova-bounce_2.6s_ease-in-out_infinite]" style={{ backgroundColor: "#ffffff", color: "#171233" }}
+        className={`group flex items-center gap-2.5 rounded-full p-1.5 sm:py-1.5 sm:pl-1.5 sm:pr-5 shadow-[0_18px_38px_-12px_rgba(109,40,217,.65)] ring-1 ring-violet-200 transition hover:-translate-y-1 touch-none select-none ${dragging ? "cursor-grabbing scale-105" : "cursor-grab motion-safe:animate-[nova-bounce_2.6s_ease-in-out_infinite]"}`} style={{ backgroundColor: "#ffffff", color: "#171233" }}
       >
-        <NovaAvatar size={52} follow talking={showBubble && !open} />
-        <span className="text-left leading-tight">
+        <span className="block origin-center scale-[0.85] sm:scale-100"><NovaAvatar size={52} follow talking={showBubble && !open} /></span>
+        <span className="hidden text-left leading-tight sm:block">
           <span className="block text-sm font-extrabold" style={{ color: "#171233" }}>Nova AI</span>
           <span className="flex items-center gap-1 text-[11px] font-bold" style={{ color: "#059669" }}><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online — ask me</span>
         </span>

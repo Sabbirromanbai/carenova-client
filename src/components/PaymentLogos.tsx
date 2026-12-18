@@ -4,17 +4,12 @@
  * Real payment-brand logos (Wikimedia Commons / Wikipedia files, kept in
  * public/payment/). Each logo sits on a white rounded tile so the brand
  * colours stay readable in light and dark mode.
+ * Stripe card checkout is the live gateway, so only card brands are shown.
  * Sources:
- *  - bKash:      File:BKash Logo (bangla).svg      (commons.wikimedia.org)
- *  - Nagad:      File:নগদের লোগো.svg               (bn.wikipedia.org)
- *  - Rocket:     File:Rocket mobile banking logo.svg (commons.wikimedia.org)
  *  - Visa:       File:Visa Inc. logo (2021–present).svg (commons.wikimedia.org)
  *  - Mastercard: File:Mastercard 2019 logo.svg     (commons.wikimedia.org)
  */
 export const PAYMENT_METHODS = [
-  { id: "bKash", note: "Mobile banking", logos: [{ src: "/payment/bkash.svg", alt: "bKash logo" }] },
-  { id: "Nagad", note: "Mobile banking", logos: [{ src: "/payment/nagad.svg", alt: "Nagad logo" }] },
-  { id: "Rocket", note: "DBBL Rocket", logos: [{ src: "/payment/rocket.svg", alt: "Rocket (Dutch-Bangla Bank) logo" }] },
   {
     id: "Card",
     note: "Visa / Mastercard",
@@ -65,7 +60,7 @@ export function PaymentLogoTile({
 /** "We accept" strip for the footer / trust areas. */
 export function PaymentLogoStrip({ className = "" }: { className?: string }) {
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`} aria-label="Accepted payment methods: bKash, Nagad, Rocket, Visa and Mastercard">
+    <div className={`flex flex-wrap items-center gap-2 ${className}`} aria-label="Accepted payment methods: Visa and Mastercard via Stripe">
       {PAYMENT_METHODS.map((m) => (
         <PaymentLogoTile key={m.id} methodId={m.id} imgClassName="h-6" className="rounded-xl px-2.5 py-1.5" />
       ))}

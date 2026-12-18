@@ -20,52 +20,170 @@ interface Msg {
   doctors?: Doctor[];
 }
 
-/** Nova = Muse-style fluffy creature (Sabbir's image, transparent cutout), alive: breathing squash, sway, blink lids over real eyes, pointer-follow tilt, playful tricks, ground shadow. */
+/**
+ * Nova live avatar — physics engine (requestAnimationFrame + spring-damper),
+ * Muse-avatar style: continuous smooth idle, never a looping keyframe.
+ * Layered cutouts of the same doctor image (body / head / arms) move on
+ * independent springs driven by layered sine "noise", so motion is organic
+ * and non-repeating. Pointer-follow, blink, talking mouth, ground shadow
+ * and playful tricks are all impulses/targets fed into the same springs.
+ */
 function NovaAvatar({ size = 92, ring = true, talking = false, follow = false, trick = "", small = false }: { size?: number; ring?: boolean; talking?: boolean; follow?: boolean; trick?: string; small?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const stateRef = useRef({ talking, trick });
+  stateRef.current = { talking, trick };
+  const trickSeen = useRef("");
+
   useEffect(() => {
-    if (!follow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0, lastMove = 0;
-    const move = (e: PointerEvent) => { lastMove = Date.now();
-      const r = ref.current?.getBoundingClientRect(); if (!r) return;
-      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
-      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
-      if (!raf) raf = requestAnimationFrame(tick);
+    if (small || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = rootRef.current;
+    if (!root) return;
+    const el = (n: string) => root.querySelector<HTMLElement>(`[data-nova="${n}"]`);
+    const whole = el("whole"), body = el("body"), head = el("head"), armL = el("armL"), armR = el("armR"),
+      mouth = el("mouth"), lidL = el("lidL"), lidR = el("lidR"), shadow = el("shadow");
+    if (!whole || !body || !head) return;
+
+    // Spring channels: value, velocity. Targets set every frame.
+    const ch = () => ({ x: 0, v: 0 });
+    const S = { bob: ch(), sway: ch(), tilt: ch(), squash: ch(), headTilt: ch(), headY: ch(), armL: ch(), armR: ch(), lean: ch(), hop: ch(), spin: ch() };
+    const spring = (c: { x: number; v: number }, target: number, stiff: number, damp: number, dt: number) => {
+      c.v += ((target - c.x) * stiff - c.v * damp) * dt;
+      c.x += c.v * dt;
     };
-    const tick = () => {
-      cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
-      ref.current?.style.setProperty("--fx", `${(cx * 5).toFixed(2)}px`);
-      ref.current?.style.setProperty("--fy", `${(cy * 3).toFixed(2)}px`);
-      ref.current?.style.setProperty("--fr", `${(cx * 4).toFixed(2)}deg`);
-      raf = Math.abs(tx - cx) > 0.005 || Math.abs(ty - cy) > 0.005 ? requestAnimationFrame(tick) : 0;
+
+    let px = 0, py = 0, lastMove = 0, hasPointer = false;
+    const move = (e: PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      if (!r.width) return;
+      hasPointer = true; lastMove = performance.now();
+      px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
+      py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
     };
-    window.addEventListener("pointermove", move, { passive: true });
-    const saccade = setInterval(() => { if (Date.now() - lastMove > 3000) { tx = (Math.random()*2-1)*0.7; ty = (Math.random()*2-1)*0.45; if (!raf) raf = requestAnimationFrame(tick); } }, 2400);
-    return () => { window.removeEventListener("pointermove", move); clearInterval(saccade); cancelAnimationFrame(raf); };
-  }, [follow]);
+    if (follow) window.addEventListener("pointermove", move, { passive: true });
+
+    // Organic noise: sum of sines at irrational ratios — never visibly loops.
+    const noise = (t: number, a: number, b: number, c: number) =>
+      Math.sin(t * a) * 0.55 + Math.sin(t * b + 1.7) * 0.3 + Math.sin(t * c + 4.1) * 0.15;
+
+    let raf = 0, prev = performance.now(), blinkAt = prev + 1800 + Math.random() * 2600, blinkT = -1;
+    let gazeX = 0, gazeY = 0, gazeAt = prev + 1200;
+    const t0 = prev;
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.033, (now - prev) / 1000);
+      prev = now;
+      if (document.hidden || !root.getBoundingClientRect().width) return;
+      const t = (now - t0) / 1000;
+      const { talking: isTalking, trick: curTrick } = stateRef.current;
+
+      // Trick = one impulse into the springs, then physics settles it.
+      if (curTrick && curTrick !== trickSeen.current) {
+        trickSeen.current = curTrick;
+        if (curTrick === "spin") S.spin.v += 720;
+        else if (curTrick === "dance") { S.hop.v -= 85; S.tilt.v += 42; }
+        else if (curTrick === "hearts" || curTrick === "bothpaws") S.hop.v -= 115;
+        else if (curTrick === "peek") { S.tilt.v -= 38; S.squash.v -= 1.6; }
+        else if (curTrick === "chase") S.tilt.v += 62;
+        else if (curTrick === "yawn") { S.squash.v += 1.8; S.headTilt.v -= 24; }
+        else if (curTrick === "wink") { S.headTilt.v += 32; blinkT = 0; }
+      }
+      if (!curTrick) trickSeen.current = "";
+
+      // Gaze: follow pointer when fresh, else wander (saccades) like a live face.
+      if (now > gazeAt) {
+        gazeAt = now + 1100 + Math.random() * 2200;
+        gazeX = (Math.random() * 2 - 1) * 0.75;
+        gazeY = (Math.random() * 2 - 1) * 0.45;
+      }
+      const followFresh = follow && hasPointer && now - lastMove < 3500;
+      const gx = followFresh ? px : gazeX;
+      const gy = followFresh ? py : gazeY;
+
+      // Idle targets — subtle, Muse-like: slow bob, breathing, micro sway.
+      const breathe = Math.sin(t * 1.9) ;                       // ~0.3 Hz breath
+      const talkBob = isTalking ? Math.abs(Math.sin(t * 7.5)) * 2.2 : 0;
+      spring(S.bob, Math.sin(t * 1.55) * 2.4 - talkBob + noise(t, 0.9, 2.3, 5.1) * 0.7, 42, 9, dt);
+      spring(S.sway, noise(t, 0.62, 1.47, 3.9) * 2.6 + gx * 3.2, 30, 8, dt);
+      spring(S.tilt, noise(t, 0.53, 1.31, 3.3) * 2.1 + gx * 3.6, 34, 8.5, dt);
+      spring(S.squash, breathe * 0.016, 55, 10, dt);
+      spring(S.headTilt, noise(t, 0.71, 1.83, 4.7) * 3.4 + gx * 5.5, 48, 9, dt);
+      spring(S.headY, Math.sin(t * 1.9 + 0.6) * 1.1 + gy * 2.4 - (isTalking ? Math.abs(Math.sin(t * 7.5)) * 1.4 : 0), 60, 10, dt);
+      spring(S.armL, Math.sin(t * 1.9 + 2.4) * 3.2 + noise(t, 1.1, 2.9, 6.3) * 1.6, 40, 7.5, dt);
+      spring(S.armR, Math.sin(t * 1.9 + 0.9) * 3.2 + noise(t, 1.27, 3.1, 5.7) * 1.6, 40, 7.5, dt);
+      spring(S.lean, gx * 4.5, 26, 8, dt);
+      // Hop/spin decay back to rest through gravity-ish springs.
+      spring(S.hop, 0, 90, 7, dt);
+      spring(S.spin, 0, 14, 4.2, dt);
+
+      const hopY = Math.min(0, S.hop.x);
+      whole.style.transform =
+        `translate3d(${(S.sway.x + S.lean.x).toFixed(2)}px, ${(S.bob.x + hopY).toFixed(2)}px, 0) ` +
+        `rotate(${S.tilt.x.toFixed(2)}deg) rotateY(${S.spin.x.toFixed(1)}deg)`;
+      const sq = S.squash.x;
+      body.style.transform = `scale(${(1 + sq).toFixed(4)}, ${(1 - sq).toFixed(4)})`;
+      head.style.transform = `translate3d(${(gx * 1.6).toFixed(2)}px, ${S.headY.x.toFixed(2)}px, 0) rotate(${S.headTilt.x.toFixed(2)}deg)`;
+      if (armL) armL.style.transform = `rotate(${S.armL.x.toFixed(2)}deg)`;
+      if (armR) armR.style.transform = `rotate(${(-S.armR.x).toFixed(2)}deg)`;
+      if (shadow) {
+        const lift = Math.min(1, -hopY / 26 + Math.max(0, -S.bob.x) / 14);
+        shadow.style.transform = `scaleX(${(1 - lift * 0.28).toFixed(3)})`;
+        shadow.style.opacity = `${(0.9 - lift * 0.35).toFixed(2)}`;
+      }
+
+      // Blink: quick lid close/open, irregular timing, occasional double-blink.
+      if (blinkT < 0 && now >= blinkAt) blinkT = 0;
+      let lid = 0;
+      if (blinkT >= 0) {
+        blinkT += dt / 0.24;
+        lid = Math.sin(Math.min(1, blinkT) * Math.PI);
+        if (blinkT >= 1) {
+          blinkT = -1;
+          blinkAt = now + (Math.random() < 0.18 ? 320 : 1900 + Math.random() * 3400);
+        }
+      }
+      if (lidL) lidL.style.transform = `translate(-50%,-50%) scaleY(${lid.toFixed(3)})`;
+      if (lidR) lidR.style.transform = `translate(-50%,-50%) scaleY(${lid.toFixed(3)})`;
+
+      // Talking mouth: syllable-rate opening with a wandering envelope.
+      if (mouth) {
+        if (isTalking) {
+          const env = 0.45 + 0.55 * Math.abs(noise(t, 2.9, 7.7, 13.1));
+          const open = Math.abs(Math.sin(t * 11 + Math.sin(t * 3.7) * 2)) * env;
+          mouth.style.opacity = "1";
+          mouth.style.transform = `translate(-50%,-50%) scale(${(0.8 + open * 0.35).toFixed(3)}, ${(0.25 + open).toFixed(3)})`;
+        } else {
+          mouth.style.opacity = "0";
+        }
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); if (follow) window.removeEventListener("pointermove", move); };
+  }, [follow, small]);
+
   if (small) {
     return (
       <span className="relative inline-flex shrink-0 overflow-hidden rounded-full shadow ring-2 ring-white" style={{ width: size, height: size, background: "radial-gradient(circle at 50% 30%,#fff7ed,#fed7aa)" }} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/nova-doctor.webp" alt="" draggable={false} className="nova-breathe h-full w-full object-cover object-[50%_10%]" />
+        <img src="/nova-doctor.webp" alt="" draggable={false} className="h-full w-full object-cover object-[50%_10%]" />
       </span>
     );
   }
   const w = Math.round(size * 1.02);
   return (
-    <span ref={ref} className="relative inline-block shrink-0" style={{ width: w, height: size }} aria-hidden="true">
-      {ring && <span className="nova-ground" />}
-      <span className={`nova-follow ${trick ? `nova-trick-${trick}` : ""} ${talking ? "nova-talking-bob" : ""}`}>
-        <span className="nova-sway">
+    <span ref={rootRef} className="relative inline-block shrink-0" style={{ width: w, height: size, perspective: 600 }} aria-hidden="true">
+      {ring && <span data-nova="shadow" className="nova-ground" />}
+      <span data-nova="whole" className="block h-full will-change-transform" style={{ transformOrigin: "50% 94%" }}>
+        <span data-nova="body" className="relative block h-full will-change-transform" style={{ transformOrigin: "50% 100%" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/nova-doctor.webp" alt="Nova AI doctor assistant" draggable={false} className="nova-breathe pointer-events-none h-full w-full select-none" style={{ filter: "drop-shadow(0 8px 12px rgba(76,29,149,.35))" }} />
-          {/* layered life: head tilts, coat arms sway, mouth talks — same image, clip regions */}
-          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} className="nova-layer nova-head pointer-events-none select-none" />
-          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} className="nova-layer nova-arm-l pointer-events-none select-none" />
-          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} className="nova-layer nova-arm-r pointer-events-none select-none" />
-          <span className="nova-lid" style={{ left: "40%" }} />
-          <span className="nova-lid" style={{ left: "60.5%" }} />
-          {talking && <span className="nova-mouth" aria-hidden="true" />}
+          <img src="/nova-doctor.webp" alt="Nova AI doctor assistant" draggable={false} className="pointer-events-none h-full w-full select-none" style={{ filter: "drop-shadow(0 8px 12px rgba(76,29,149,.35))" }} />
+          {/* layered life: head / arms are separate spring layers of the same image */}
+          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} data-nova="head" className="nova-layer pointer-events-none select-none will-change-transform" style={{ clipPath: "inset(0 17% 55% 17%)", transformOrigin: "50% 42%" }} />
+          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} data-nova="armL" className="nova-layer pointer-events-none select-none will-change-transform" style={{ clipPath: "inset(39% 79% 16% 0)", transformOrigin: "88% 42%" }} />
+          <img src="/nova-doctor.webp" alt="" aria-hidden="true" draggable={false} data-nova="armR" className="nova-layer pointer-events-none select-none will-change-transform" style={{ clipPath: "inset(39% 0 16% 79%)", transformOrigin: "12% 42%" }} />
+          <span data-nova="lidL" className="nova-lid" style={{ left: "40%" }} />
+          <span data-nova="lidR" className="nova-lid" style={{ left: "60.5%" }} />
+          <span data-nova="mouth" className="nova-mouth" style={{ opacity: 0 }} aria-hidden="true" />
         </span>
       </span>
       {(trick === "hearts" || trick === "wink") && <span className="nova-hearts" aria-hidden="true">💗</span>}
@@ -355,44 +473,14 @@ export default function NovaAiButton() {
       </button>
 
       <style>{`
-        .nova-ground{position:absolute;left:12%;right:12%;bottom:-4px;height:14px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(76,29,149,.45),transparent 70%);filter:blur(3px);animation:nova-ground 3.2s ease-in-out infinite}
-        .nova-follow{display:block;height:100%;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg));transform-origin:50% 92%;will-change:transform}
-        .nova-sway{display:block;position:relative;height:100%;animation:nova-sway 5.2s ease-in-out infinite;transform-origin:50% 94%}
-        .nova-breathe{animation:nova-breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+        .nova-ground{position:absolute;left:12%;right:12%;bottom:-4px;height:14px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(76,29,149,.45),transparent 70%);filter:blur(3px)}
         .nova-layer{position:absolute;inset:0;height:100%;width:100%}
-        .nova-head{clip-path:inset(0 17% 55% 17%);transform-origin:50% 42%;animation:nova-head 4.8s ease-in-out infinite}
-        .nova-arm-l{clip-path:inset(39% 79% 16% 0);transform-origin:88% 42%;animation:nova-arm 3.6s ease-in-out infinite}
-        .nova-arm-r{clip-path:inset(39% 0 16% 79%);transform-origin:12% 42%;animation:nova-arm 3.6s ease-in-out -1.8s infinite reverse}
-        .nova-mouth{position:absolute;left:50.2%;top:30.6%;width:7%;height:3.4%;transform:translate(-50%,-50%);border-radius:50%;background:#7c3f3a;box-shadow:inset 0 -2px 2px rgba(255,150,150,.8);animation:nova-mouth .28s ease-in-out infinite alternate;pointer-events:none}
-        @keyframes nova-head{0%,100%{transform:rotate(-1.8deg) translateY(0)}30%{transform:rotate(1.4deg) translateY(-1.5px)}65%{transform:rotate(.6deg) translateY(.5px)}}
-        @keyframes nova-arm{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.6deg) translateY(-1px)}}
-        @keyframes nova-mouth{from{transform:translate(-50%,-50%) scale(.75,.35)}to{transform:translate(-50%,-46%) scale(1,1)}}
-        .nova-lid{position:absolute;top:27%;width:5.6%;height:4.4%;transform:translate(-50%,-50%) scaleY(0);border-radius:50%;background:#efdcba;animation:nova-blink 4.6s infinite;pointer-events:none}
-        .nova-talking-bob{animation:nova-talk-bob .42s ease-in-out infinite alternate}
+        .nova-mouth{position:absolute;left:50.2%;top:30.6%;width:7%;height:3.4%;transform:translate(-50%,-50%);border-radius:50%;background:#7c3f3a;box-shadow:inset 0 -2px 2px rgba(255,150,150,.8);transition:opacity .18s;pointer-events:none}
+        .nova-lid{position:absolute;top:27%;width:5.6%;height:4.4%;transform:translate(-50%,-50%) scaleY(0);border-radius:50%;background:#efdcba;pointer-events:none}
         .nova-hearts,.nova-sparkles{position:absolute;top:2%;right:-6%;font-size:22px;animation:nova-pop 1s ease-in-out infinite alternate}
         .nova-zzz{position:absolute;top:0;right:-4%;font-size:15px;font-weight:800;color:#7c3aed;animation:nova-pop 1.2s ease-in-out infinite alternate}
-        @keyframes nova-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.022,.978)}}
-        @keyframes nova-sway{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-4px)}}
-        @keyframes nova-ground{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.86);opacity:.6}}
-        @keyframes nova-blink{0%,91%,96%,100%{transform:translate(-50%,-50%) scaleY(0)}93%,94.5%{transform:translate(-50%,-50%) scaleY(1.15)}}
-        @keyframes nova-talk-bob{from{margin-top:0}to{margin-top:-5px}}
         @keyframes nova-pop{from{transform:scale(.8) rotate(-8deg);opacity:.7}to{transform:scale(1.18) rotate(8deg);opacity:1}}
-        .nova-trick-spin{animation:nova-spin 1.15s cubic-bezier(.34,1.3,.4,1) 1}
-        .nova-trick-dance{animation:nova-dance .42s ease-in-out 5}
-        .nova-trick-peek{animation:nova-peek 2.2s ease-in-out 1}
-        .nova-trick-chase{animation:nova-chase .5s ease-in-out 4}
-        .nova-trick-yawn{animation:nova-yawn 2.2s ease-in-out 1}
-        .nova-trick-wink{animation:nova-wink-tilt .55s ease-in-out 3}
-        .nova-trick-hearts{animation:nova-hop .5s ease-in-out 4}
-        .nova-trick-bothpaws{animation:nova-hop .45s ease-in-out 5}
-        @keyframes nova-spin{0%{transform:rotateY(0) translateY(0)}45%{transform:rotateY(200deg) translateY(-14px)}100%{transform:rotateY(360deg) translateY(0)}}
-        @keyframes nova-dance{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-9px)}}
-        @keyframes nova-peek{0%,100%{transform:rotate(0) scale(1)}28%{transform:rotate(-8deg) scale(.94)}58%{transform:rotate(6deg) scale(1.05) translateY(-6px)}78%{transform:rotate(-3deg) scale(.97)}}
-        @keyframes nova-chase{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(-5px)}75%{transform:rotate(12deg) translateY(-5px)}}
-        @keyframes nova-yawn{0%,100%{transform:scale(1)}35%{transform:scale(1.04,.94) rotate(-3deg)}65%{transform:scale(.98,1.03) rotate(2deg)}}
-        @keyframes nova-wink-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg) translateY(-4px)}}
-        @keyframes nova-hop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.03)}70%{transform:translateY(0) scale(.97,1.02)}}
-        @media (prefers-reduced-motion: reduce){.nova-layer,.nova-mouth,.nova-ground,.nova-sway,.nova-breathe,.nova-lid,.nova-talking-bob,.nova-hearts,.nova-sparkles,.nova-zzz,[class*="nova-trick-"]{animation:none !important}}
+        @media (prefers-reduced-motion: reduce){.nova-hearts,.nova-sparkles,.nova-zzz{animation:none !important}}
       `}</style>
     </div>
   );
